@@ -227,14 +227,35 @@ module post_positions() for (p = posts) translate([p[0], p[1], 0]) children();
 // sporge verso d (versore in XY) di gap + crush_i, cioe' invade la sede di crush_i.
 // Il componente entra a pressione schiacciandola un poco e resta fermo; si toglie tirando.
 // In cima si assottiglia: fa da invito.
-module crush(p, d, gap, z0, z1) {
+// Con down = true l'invito e' in basso, per un pezzo che entra da sotto.
+module crush(p, d, gap, z0, z1, down = false) {
     if (crush_i > 0) {
-        r = 0.4; sp = gap + crush_i;
+        r = 0.4; sp = gap + crush_i; rt = max(0.05, r - sp);
         translate([p[0] + d[0] * (sp - r), p[1] + d[1] * (sp - r), z0]) {
-            cylinder(r = r, h = z1 - z0 - 0.6 + eps, $fn = 16);
-            translate([0, 0, z1 - z0 - 0.6]) cylinder(r1 = r, r2 = max(0.05, r - sp), h = 0.6, $fn = 16);
+            if (down) {
+                cylinder(r1 = rt, r2 = r, h = 0.6, $fn = 16);
+                translate([0, 0, 0.6 - eps]) cylinder(r = r, h = z1 - z0 - 0.6 + eps, $fn = 16);
+            } else {
+                cylinder(r = r, h = z1 - z0 - 0.6 + eps, $fn = 16);
+                translate([0, 0, z1 - z0 - 0.6]) cylinder(r1 = r, r2 = rt, h = 0.6, $fn = 16);
+            }
         }
     }
+}
+
+// Incastro del vassoio: un collare attorno all'apertura del fondo porta il contatto da 1 mm
+// (il fondo) a circa 2 mm, e sulle sue facce interne le costoline tengono il vassoio a
+// pressione. La fascia del vassoio fa da battuta contro il fondo. Si toglie spingendo da dentro.
+module tray_lock() {
+    ox = tray_x + tray_gap; y0 = tray_y0 - tray_gap; y1 = tray_y1 + tray_gap;
+    difference() {
+        translate([-ox - 1, y0 - 1, z_floor - eps]) cube([2 * ox + 2, y1 - y0 + 2, tray_top - z_floor + eps]);
+        translate([-ox, y0, z_floor - 1]) cube([2 * ox, y1 - y0, tray_top - z_floor + 2]);
+    }
+    for (sx = [-1, 1], y = [tray_y0 + 3, tray_y1 - 3])
+        crush([sx * ox, y], [-sx, 0], tray_gap, body_z, tray_top, true);
+    for (sy = [0, 1], x = [-4, 4])
+        crush([x, sy == 0 ? y0 : y1], [0, sy == 0 ? 1 : -1], tray_gap, body_z, tray_top, true);
 }
 
 module supports() {
@@ -360,6 +381,8 @@ module body() {
         }
         cutouts();
     }
+    // dopo i tagli: le costoline sporgono dentro l'apertura del vassoio
+    tray_lock();
 }
 
 // ---------------------------------------------------------------------------
