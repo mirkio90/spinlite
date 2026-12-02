@@ -121,6 +121,12 @@ btn_out   = 1.0;   // quanto sporge dal coperchio
 led_t     = 0.6;   // spessore residuo
 led_zones = [[-15.5, 1.5, 31.4, 36.4], [-15.5, 1.5, 42.4, 47.4], [-10.8, 1.5, 36.4, 42.4], // LED della SuperMini (di traverso)
              [-9, 10.5, 54.7, 67.2]];                                               // LED del TP4056
+// Ritenzione dei componenti senza colla: tutto rigido, niente parti che flettono
+// (sotto l'OLED restano circa 3 mm: un dente a scatto cosi' corto si spezzerebbe).
+crush_i = 0.15;    // costoline a schiacciamento: quanto invadono la sede (0 = disattivate)
+lip_o   = 0.6;     // dentini fissi: sporgenza sopra il bordo del componente
+lip_th  = 0.8;     // spessore del dentino
+lip_gap = 0.15;    // aria tra dentino e faccia superiore del componente
 // Giochi e spezzone di prova
 tray_gap  = 0.25;  // per lato, tra vassoio e apertura nel corpo
 coupon_y  = [-6.5, 24.5];
@@ -174,6 +180,10 @@ assert(sf_z + sf_plate[1] / 2 < z_lid - 0.3, "interruttore troppo alto");
 assert(lipo_y1 + 0.3 < front_y - wall, "LiPo troppo lunga");
 assert(tp_x0 > -19 + wall, "TP4056 troppo lungo");
 assert(!inserts || insert_hole <= post_d - 2.4, "colonnina troppo sottile attorno alla sede");
+// il componente si infila di sbieco sotto il dentino e ruota attorno allo spigolo opposto:
+// lo spigolo superiore deve passare sotto il dentino
+assert(sqrt(pow(qre_pcb[2], 2) + pow(lip_o, 2)) <= qre_pcb[2] + lip_gap, "QRE1113: il dentino non lascia ruotare il PCB");
+assert(sqrt(pow(tact_body[2], 2) + pow(lip_o, 2)) <= tact_body[2] + lip_gap, "tasto: il dentino non lascia ruotare il tasto");
 assert(!inserts || z_lid - (screw_len - lid_t) - 1.5 > z_floor - floor_t + 0.4, "vite troppo lunga: buca il fondo");
 
 // ---------------------------------------------------------------------------
@@ -213,6 +223,20 @@ module hinge_cap() {
 
 module post_positions() for (p = posts) translate([p[0], p[1], 0]) children();
 
+// Costolina a schiacciamento: nervatura verticale sulla faccia di una sponda (punto p in XY),
+// sporge verso d (versore in XY) di gap + crush_i, cioe' invade la sede di crush_i.
+// Il componente entra a pressione schiacciandola un poco e resta fermo; si toglie tirando.
+// In cima si assottiglia: fa da invito.
+module crush(p, d, gap, z0, z1) {
+    if (crush_i > 0) {
+        r = 0.4; sp = gap + crush_i;
+        translate([p[0] + d[0] * (sp - r), p[1] + d[1] * (sp - r), z0]) {
+            cylinder(r = r, h = z1 - z0 - 0.6 + eps, $fn = 16);
+            translate([0, 0, z1 - z0 - 0.6]) cylinder(r1 = r, r2 = max(0.05, r - sp), h = 0.6, $fn = 16);
+        }
+    }
+}
+
 module supports() {
     // binari e battute della SuperMini, di traverso
     for (y = [sm_y0 + 0.5, sm_y1 - 1.5]) translate([sm_x0 + 1, y, z_floor - eps]) cube([sm_l - 2, 1, sm_rail + eps]);
@@ -225,6 +249,12 @@ module supports() {
     for (y = [tp_y0 - fit / 2 - 1.2, tp_y1 + fit / 2])
         translate([tp_x0, y, z_floor - eps]) cube([tp_l - 8, 1.2, tp_g]);
     for (y = [tp_y0 - fit / 2 - 1.2, tp_y1 - 2]) translate([tp_x0 - fit / 2 - 1.2, y, z_floor - eps]) cube([1.2, 2 + fit / 2 + 1.2, tp_g]);
+    // costoline: due per guida, una per battuta (spingono la USB-C verso il foro)
+    for (x = [tp_x0 + 5, tp_x0 + tp_l - 11]) {
+        crush([x, tp_y0 - fit / 2], [0, 1], fit / 2, z_floor - eps, z_floor + tp_g);
+        crush([x, tp_y1 + fit / 2], [0, -1], fit / 2, z_floor - eps, z_floor + tp_g);
+    }
+    for (y = [tp_y0 + 1, tp_y1 - 1]) crush([tp_x0 - fit / 2, y], [1, 0], fit / 2, z_floor - eps, z_floor + tp_g);
     // guide della LiPo
     for (s = [-1, 1]) translate([s > 0 ? lipo[0] / 2 + fit / 2 : -lipo[0] / 2 - fit / 2 - 1.2, lipo_y0 + 4, z_floor - eps])
         cube([1.2, lipo[1] - 8, 2]);
@@ -232,6 +262,30 @@ module supports() {
     post_positions() translate([0, 0, z_floor - eps]) cylinder(d = post_d, h = z_lid - z_floor + eps);
     // torretta del tasto esterno: regge la spinta del dito, i piedini restano liberi lungo Y
     if (btn) translate([-14.5, btn_y - 2.5, z_floor - eps]) cube([5.9, 5, z_btn_tact - z_floor + eps]);
+    if (btn) btn_guides();
+}
+
+// Guide del tasto esterno. Sul -X fa da sponda la parete del corpo; sul +X una sponda
+// sostenuta dalla torretta con uno smusso, perche' sotto passa il vassoio; sui lati Y
+// due colonnine tra i piedini.
+module btn_guides() {
+    tx = tact_body[0] / 2 + 0.15; ty = tact_body[1] / 2 + 0.15;
+    zt = z_btn_tact + tact_body[2] - 0.6;   // cima delle guide
+    wx = -16 + wall;                         // faccia interna della parete, qui
+    x1 = -14.5 + 5.9;                        // fianco +X della torretta
+    // mensola: piano a quota della torretta, sotto uno smusso che resta sopra il vassoio
+    hull() {
+        translate([x1 - eps, btn_y - 2.5, z_btn_tact - 1.1]) cube([eps, 5, 1.1]);
+        translate([btn_x + tx + 1 - eps, btn_y - 2.5, z_btn_tact - eps]) cube([eps, 5, eps]);
+        translate([x1 - eps, btn_y - 2.5, z_btn_tact - eps]) cube([btn_x + tx + 1 - x1 + eps, 5, eps]);
+    }
+    translate([btn_x + tx, btn_y - 2.5, z_btn_tact - eps]) cube([1, 5, zt - z_btn_tact + eps]);
+    crush([btn_x + tx, btn_y], [-1, 0], 0.15, z_btn_tact, zt);
+    crush([wx, btn_y], [1, 0], btn_x - tact_body[0] / 2 - wx, z_btn_tact, zt);
+    for (s = [-1, 1]) {
+        translate([btn_x - 1, s > 0 ? btn_y + ty : btn_y - ty - 1, z_floor - eps]) cube([2, 1, zt - z_floor + eps]);
+        crush([btn_x, btn_y + s * ty], [0, -s], 0.15, z_btn_tact, zt);
+    }
 }
 
 // Sponde che tengono in posizione PCB del sensore e tasto
@@ -243,19 +297,32 @@ module sensor_ribs() {
         // appoggi sotto il PCB, ai due lati della finestra
         for (s = [-1, 1]) translate([s * (px - 1.5) - 1.5, -py + 0.5, z_plate - eps])
             cube([3, 2 * py - 1, z_qre_pcb - z_plate + eps]);
-        // battute alle estremita' del lato lungo; quella su -X lascia uscire i fili
-        translate([px, -3, z_plate - eps]) cube([0.8, 6, h - z_plate]);
+        // battute alle estremita' del lato lungo; quella su -X lascia uscire i fili.
+        // Su +X un dentino fisso: il PCB entra di sbieco sotto il dentino, poi si abbassa
+        // il lato -X, che resta fermo tra le costoline.
+        lz = z_qre_pcb + qre_pcb[2] + lip_gap;
+        translate([px, -3, z_plate - eps]) cube([0.8, 6, lz + lip_th - z_plate]);
+        translate([px - lip_o, -3, lz]) cube([lip_o + eps, 6, lip_th]);
         translate([-px - 0.8, 2, z_plate - eps]) cube([0.8, 2.5, h - z_plate]);
         translate([-px - 0.8, -4.5, z_plate - eps]) cube([0.8, 2.5, h - z_plate]);
+        for (y = [-3.25, 3.25]) crush([-px, y], [1, 0], fit / 2, z_plate - eps, h);
         // sponda sul lato verso il retro
         translate([-5, -py - 0.8, z_plate - eps]) cube([10, 0.8, h - z_plate]);
     }
     translate([0, button_y, 0]) {
         tx = tact_body[0] / 2 + 0.15;
         ty = tact_body[1] / 2 + 0.15;
-        // sponde del tasto: lasciano liberi i piedini sui lati X
-        translate([-2.5, ty, z_plate - eps]) cube([5, 1, h - z_plate]);
-        for (s = [-1, 1]) translate([s * tx + (s < 0 ? -1 : 0), -1, z_plate - eps]) cube([1, 2, h - z_plate]);
+        // sponde del tasto: lasciano liberi i piedini sui lati X.
+        // Davanti un dentino fisso: il tasto entra di sbieco sotto il dentino e si abbassa
+        // dietro; poi il PCB del QRE gli sta dietro e non lo lascia scivolare fuori.
+        // Il dentino regge la spinta del pistoncino.
+        tt = z_tact + tact_body[2];
+        translate([-2.5, ty, z_plate - eps]) cube([5, 1, tt + lip_gap + lip_th - z_plate]);
+        translate([-2.5, ty - lip_o, tt + lip_gap]) cube([5, lip_o + eps, lip_th]);
+        for (s = [-1, 1]) {
+            translate([s * tx + (s < 0 ? -1 : 0), -1, z_plate - eps]) cube([1, 2, tt - z_plate]);
+            crush([s * tx, 0], [-s, 0], 0.15, z_plate - eps, tt);
+        }
     }
 }
 
@@ -358,6 +425,9 @@ module lid() {
             // sulla USB-C del TP4056
             z_tpu = z_tp + tp_pcb + tp_usb[1] + 0.2;
             translate([tp_x1 - 6, (tp_y0 + tp_y1) / 2 - 2.5, z_tpu]) cube([5, 5, z_lid - z_tpu + eps]);
+            // sugli angoli del lato piazzole del TP4056, fuori dalle piazzole
+            z_tpp = z_tp + tp_pcb + 0.2;
+            for (y = [tp_y0 + 0.2, tp_y1 - 1.6]) translate([tp_x0 + 0.2, y, z_tpp]) cube([1.4, 1.4, z_lid - z_tpp + eps]);
         }
         post_positions() translate([0, 0, z_lid - 1]) cylinder(d = m2_clear, h = lid_t + 2);
         if (oled) translate([-oled_win[0] / 2, oled_y + oled_win_dy - oled_win[1] / 2, z_lid - 1]) cube([oled_win[0], oled_win[1], lid_t + 2]);
