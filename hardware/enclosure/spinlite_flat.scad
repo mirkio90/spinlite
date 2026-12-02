@@ -107,7 +107,9 @@ oled_glass = [11.5, 30, 1.9];  // vetro: x, y, spessore (misurato: 2,9 col PCB)
 oled_win  = [6.5, 23];         // area visibile: x, y
 oled_win_dy = 0;               // scostamento dell'area visibile dal centro del PCB (misura il tuo)
 oled_y0   = -10;               // bordo del PCB dal lato dei pin: sopra il vano posteriore e il vassoio, la cornice finisce prima della SuperMini
-oled_fit  = 0.3;
+oled_fit  = 0.3;               // gioco sulla larghezza
+oled_pocket_l = 38.2;          // lunghezza interna della cornice (PCB 37,8: alla prima stampa entrava stretto)
+oled_rib  = [1.0, 3.5];        // nervature fuori dalla cornice: spessore, sporgenza sotto il coperchio
 oled_ring = oled_glass[2] + oled_pcb[2]; // cornice sotto il coperchio: arriva al fondo del PCB
 oled_lip_o = 0.5;              // dentino sotto il PCB: con 1 mm di spessore 0,6 non lascerebbe ruotare il PCB
 // Tasto esterno, in parallelo al BOOT (GPIO9): stesso tasto SMD della presenza + cappuccio stampato
@@ -168,8 +170,9 @@ z_btn     = z_lid - 1.0;                         // faccia inferiore della flang
 z_btn_tact = z_btn - tact_h;                     // base del tasto esterno
 
 assert(!oled || z_oled >= z_tact + tact_body[2] + 2.5, "manca lo spazio per i fili sotto l'OLED");
-assert(!oled || oled_y0 + oled_pcb[1] + oled_fit / 2 + 1.2 < sm_y0 - fit / 2, "OLED troppo lungo: la cornice arriva sopra la SuperMini");
-assert(!oled || oled_y0 - oled_fit / 2 - 1.2 > back_y + wall, "OLED contro la parete posteriore");
+assert(!oled || oled_y + oled_pocket_l / 2 + 1.2 < sm_y0 - fit / 2, "OLED troppo lungo: la cornice arriva sopra la SuperMini");
+assert(!oled || oled_y - oled_pocket_l / 2 - 1.2 > back_y + wall, "OLED contro la parete posteriore");
+assert(!oled || oled_pocket_l > oled_pcb[1], "cornice dell'OLED piu' corta del PCB");
 assert(!btn || btn_x + btn_flange / 2 <= -oled_pcb[0] / 2 - oled_fit / 2 - 1.2 - 0.2, "cappuccio contro la cornice dell'OLED");
 assert(!btn || z_btn_tact > z_floor, "tasto esterno troppo alto");
 
@@ -252,13 +255,30 @@ module crush(p, d, gap, z0, z1, down = false, lead = 0.6) {
 // dentro il lato dei pin. La cornice tocca il PCB per il suo spessore (1 mm), quindi
 // l'invito delle costoline e' corto.
 module oled_lock() {
-    w = oled_pcb[0] + oled_fit; l = oled_pcb[1] + oled_fit;
+    w = oled_pcb[0] + oled_fit; l = oled_pocket_l;
     zb = z_lid - oled_ring;
     for (sx = [-1, 1], dy = [-10, 10]) crush([sx * w / 2, oled_y + dy], [-sx, 0], oled_fit / 2, zb, z_lid, true, 0.3);
-    for (x = [-4, 4]) crush([x, oled_y - l / 2], [0, 1], oled_fit / 2, zb, z_lid, true, 0.3);
+    for (x = [-4, 4]) crush([x, oled_y - l / 2], [0, 1], (l - oled_pcb[1]) / 2, zb, z_lid, true, 0.3);
     lz = z_oled - lip_gap;                   // faccia superiore del dentino, sotto il PCB
     translate([-4, oled_y + l / 2, lz - lip_th]) cube([8, 1.2, zb - lz + lip_th + eps]);
     translate([-4, oled_y + l / 2 - oled_lip_o, lz - lip_th]) cube([8, oled_lip_o + eps, lip_th]);
+}
+
+// Nervature di rinforzo della cornice dell'OLED: fazzoletti triangolari sui lati lunghi,
+// dalla base della cornice al coperchio. Le pareti da 1,2 mm, libere in basso, flettevano
+// verso l'esterno (soprattutto in PETG) e il coperchio attorno alla finestra cedeva.
+// Sul lato -X saltano la zona del cappuccio del tasto esterno.
+module oled_ribs() {
+    w = oled_pcb[0] + oled_fit; l = oled_pocket_l;
+    x0 = w / 2 + 1.2 - eps;                  // faccia esterna della parete
+    zb = z_lid - oled_ring;
+    for (sx = [-1, 1], k = [-2 : 2]) {
+        y = oled_y + k * (l - 4) / 4;
+        if (!(sx < 0 && btn && abs(y - btn_y) < btn_flange / 2 + 1.5 + oled_rib[0] / 2))
+            translate([sx * x0, y - oled_rib[0] / 2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1])
+                linear_extrude(oled_rib[0])
+                    polygon([[0, zb], [0, z_lid + eps], [sx * oled_rib[1], z_lid + eps]]);
+    }
 }
 
 // Incastro del vassoio: un collare attorno all'apertura del fondo porta il contatto da 1 mm
@@ -444,11 +464,12 @@ module lid() {
             if (hinge_cap) for (m = [0, 1]) mirror([m, 0, 0]) hinge_cap();
             // cornice che centra l'OLED sotto la finestra
             if (oled) translate([0, oled_y, z_lid - oled_ring]) difference() {
-                w = oled_pcb[0] + oled_fit; l = oled_pcb[1] + oled_fit;
+                w = oled_pcb[0] + oled_fit; l = oled_pocket_l;
                 translate([-w / 2 - 1.2, -l / 2 - 1.2, 0]) cube([w + 2.4, l + 2.4, oled_ring + eps]);
                 translate([-w / 2, -l / 2, -1]) cube([w, l, oled_ring + 2]);
             }
             if (oled) oled_lock();
+            if (oled) oled_ribs();
             // bordo di centraggio
             difference() {
                 prism(z_lid - lip_h, z_lid + eps) offset(delta = -wall - clearance) outline();

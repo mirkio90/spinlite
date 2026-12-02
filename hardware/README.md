@@ -30,6 +30,7 @@ Ingombro: circa 119 × 38 mm senza le clip, alta circa 10 mm sopra il launcher, 
 | --- | --- |
 | `oled` | `true` (default): finestra nel coperchio e cornice per il modulo. Non cambia l'altezza |
 | `oled_pcb`, `oled_glass`, `oled_win`, `oled_win_dy` | misure del tuo OLED e posizione dell'area visibile |
+| `oled_pocket_l`, `oled_rib` | lunghezza interna della cornice dell'OLED (38,2 per un PCB da 37,8) e nervature di rinforzo della cornice (spessore, sporgenza) |
 | `rear_len` | distanza tra pistoncino e bordo del launcher lato corda: il retro del corpo va a filo (30 mm, misurato) |
 | `inserts`, `insert_hole`, `insert_depth` | sedi M2 in ottone nelle colonnine: attive, diametro e profondità del foro (3,2 × 4,5 mm) |
 | `crush_i`, `lip_o`, `lip_th`, `lip_gap` | ritenzione dei componenti senza colla: interferenza delle costoline a schiacciamento (0 le toglie) e dentini fissi su QRE1113 e tasto di presenza |
