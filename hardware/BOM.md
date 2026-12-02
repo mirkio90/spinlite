@@ -13,9 +13,10 @@ Lista ufficiale dei componenti, quella da cui partire per ordinare. La guida la 
 | 1 | ESP32-C3 SuperMini | 1 | 22,5 × 18 mm, USB-C, pulsanti BOOT e RST, LED su GPIO8. Alcuni lotti hanno l'antenna debole: conta poco, perché il BLE lavora a 3 dBm su pochi centimetri. | [AliExpress](https://it.aliexpress.com/item/1005007479144456.html) | 3,01 € (2,71 € da 5 pezzi) |
 | 2 | Sensore QRE1113 **analogico** su breakout | 1 | 3 pin **VCC / OUT / GND**, 2 resistenze, **nessun condensatore**. La versione "digitale" ha un condensatore di scarica e **non va bene**. Largo al massimo 9 mm sul lato corto: vedi i [controlli all'arrivo](#quando-arrivano-i-componenti-controlli). | [AliExpress](https://it.aliexpress.com/item/1005012222539797.html) | 7,49 € (7,09 € da 2 pezzi) |
 | 3 | Batteria LiPo 1S | 1 | Formato **502030** (5 × 20 × 30 mm, circa 250 mAh), con cavetti. Altre misure si impostano con il parametro `lipo`. | da scegliere | 2-4 € |
-| 4 | Modulo di ricarica TP4056 **con protezione**, formato **28 × 17 mm** | 1 | Modello classico USB-C: TP4056 + DW01 + doppio MOSFET, piazzole B+/B−/OUT+/OUT− sul lato opposto alla USB-C. Va bene anche il [modulo compatto](https://it.aliexpress.com/item/1005012104722935.html) (2,35 € per 3), ma è più corto: misuralo e reimposta `tp_l` e `tp_w`. Caricare **solo a 5 V**. | da scegliere | 0,5-1 € |
+| 4 | Modulo di ricarica TP4056 **con protezione**, formato **28 × 17 mm** | 1 | Modello classico USB-C: TP4056 + DW01 + doppio MOSFET, piazzole B+/B−/OUT+/OUT− sul lato opposto alla USB-C. Va bene anche il [modulo compatto](https://it.aliexpress.com/item/1005012104722935.html) (2,35 € per 3), ma è più corto: misuralo e reimposta `tp_l` e `tp_w`. Caricare **solo a 5 V**. **Di serie carica a 1 A: sulla 502030 da 250 mAh sono 4C, troppi.** Va sostituita la resistenza di programmazione, vedi la riga 6b. | da scegliere | 0,5-1 € |
 | 5 | Interruttore a slitta **SS12F15** (leva da 4 mm) | 1 | Flangia da 19,5 mm con due fori, corpo 10,5 × 6,1 × 5,3 mm. Si avvita da fuori al fianco con 2 viti M2 e dadi. Accorcia i piedini a circa 1,5 mm. | da scegliere | ~0,2 € |
 | 6 | Resistenza 100 kΩ | 2 | Partitore per leggere la tensione della batteria. | da scegliere | 0,05 € |
+| 6b | Resistenza SMD **10 kΩ** ("103"), formato 0603 (va bene anche 0805) | 1 | Sostituisce la R3 del TP4056 (1,2 kΩ, "122"): la corrente di carica scende da 1 A a circa 130 mA, mezza C sulla 502030. Con 4,7 kΩ ("472") circa 250 mA, cioè 1C: il limite. Procedura in [guida, corrente di carica](../docs/guida.md#corrente-di-carica-del-tp4056). | kit di resistenze SMD | pochi centesimi |
 | 7 | Condensatore ceramico 100 nF ("104") | 1 | Sul punto centrale del partitore, verso GND. A disco, reofori lunghi: si salda in linea. | [AliExpress](https://it.aliexpress.com/item/1005008483990919.html) (variante 100nF 104) | 1,79 € per 50 |
 | 8 | OLED SSD1306 128x32 I2C da 0,91" | 1 | Consigliato: finestra e cornice sono già nel coperchio. 4 pin (GND, VCC, SCL, SDA), senza pettine: 4 fili saldati alle piazzole. Firmware `spinlite_qre_oled`. Chi non lo vuole imposta `oled = false`. | da scegliere | 1,5-2 € |
 | 9 | Tasto **SMD 6×6, altezza 3 mm** (corpo 1,8 mm) | 2 | Uno per la presenza della trottola, premuto dal pistoncino ([dettagli](../docs/presenza-trottola.md)), uno come tasto esterno in parallelo al BOOT. **Obbligatori:** senza il primo il firmware scarta tutti i lanci. | da scegliere | ~0,5-1 € |
@@ -47,6 +48,7 @@ Un kit assortito di viti M2 (circa 3-5 €) basta per molti dispositivi. Il cost
 - Cacciavite adatto alle viti M2.
 - Tronchesino, per accorciare i piedini dell'interruttore.
 - Calibro, per i controlli all'arrivo.
+- Pinzetta, per la resistenza SMD del TP4056.
 - Cavo **USB-C dati** per caricare il firmware. Molti cavi servono solo a ricaricare.
 - Stampante 3D.
 
@@ -66,7 +68,7 @@ Cloni diversi possono avere misure diverse di qualche decimo di millimetro. Con 
 1. **QRE1113:** scheda (`qre_pcb`) e altezza del sensore (`qre_h`). Se è più larga di 9 mm, un `assert` lo segnala. Verifica che abbia 2 resistenze, nessun condensatore e i pin VCC, OUT, GND.
 2. **Tasti:** altezza totale (`tact_h`) e corpo (`tact_body`).
 3. **OLED:** scheda (`oled_pcb`), vetro (`oled_glass`) e posizione dell'area visibile (`oled_win_dy`), che spesso non è al centro.
-4. **SuperMini e TP4056:** `sm_*` e `tp_*`, compresa la sporgenza della USB-C.
+4. **SuperMini e TP4056:** `sm_*` e `tp_*`, compresa la sporgenza della USB-C. Sul TP4056 misura col tester la resistenza tra il pin 2 del chip e la piazzola "−": circa 1,2 kΩ vuol dire carica a 1 A, da cambiare (riga 6b).
 5. **Interruttore:** passo dei fori (`sf_pitch`) e corsa della leva (`sf_travel`), che sono stimati.
 
 ## Archivio: montaggi precedenti

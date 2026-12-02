@@ -38,6 +38,25 @@ Note:
 - Pull-up: non servono resistenze esterne. GPIO5 usa il pull-up interno, GPIO9 quello del BOOT, l'OLED ha i suoi sull'I2C.
 - Ordine dei pin e passi di saldatura nella scatola: [scatola piatta, collegamenti](scatola-piatta.md#7-collegamenti).
 
+### Corrente di carica del TP4056
+
+I moduli TP4056 escono di fabbrica con la resistenza di programmazione da 1,2 kΩ: caricano a **1 A**. Sulla 502030 da circa 250 mAh sono 4C, mentre le LiPo piccole reggono di solito 1C al massimo, e durano di più a 0,5C. A 4C la cella scalda, invecchia presto e può gonfiarsi. **Prima di collegare la batteria cambia la resistenza.**
+
+| Resistenza (sigla) | Corrente | Sulla 502030 |
+| --- | --- | --- |
+| 1,2 kΩ (`122`, di serie) | 1000 mA | 4C: no |
+| 4,7 kΩ (`472`) | circa 250 mA | 1C: il limite |
+| **10 kΩ (`103`)** | **circa 130 mA** | **0,5C: consigliata**, carica completa in circa 2 ore e mezza |
+
+Sul modulo classico USB-C (scritta "4056" sulla scheda) è la **R3**, sotto il chip U1, accanto a C4: è collegata al pin 2 (PROG), il secondo da sinistra nella fila col pallino del pin 1.
+
+1. **Verifica:** modulo staccato da tutto, tester in ohm tra il pin 2 del chip e la piazzola "−". Circa 1,2 kΩ: va cambiata.
+2. **Togli la vecchia:** metti una goccia abbondante di stagno sulla punta del saldatore e appoggiala in modo da toccare insieme i due capi della resistenza. Si sciolgono tutti e due e la resistenza scivola via, o resta attaccata alla punta.
+3. **Metti la nuova** (SMD 0603, va bene anche una 0805): stagna una piazzola, tieni la resistenza con la pinzetta, scalda la piazzola stagnata finché la resistenza si appoggia, poi salda l'altro capo.
+4. **Ricontrolla** col tester tra pin 2 e "−": deve leggere circa 10 kΩ.
+
+Se un modulo si rovina, prendine un altro: costano pochi centesimi. Durante le prime cariche tocca ogni tanto la batteria: deve restare a temperatura ambiente.
+
 ## 3. Montaggio sul launcher
 
 Serve un launcher con la **porta del Battle Pass**: i Takara Tomy a corda e con ingranaggi interni ce l'hanno, gli starter Hasbro europei no.
