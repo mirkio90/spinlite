@@ -77,7 +77,7 @@ fit       = 0.4;
 qre_pcb   = [14, 9, 1.4];   // x, y, spessore (misurato: 1,4)
 qre_h     = 1.7;            // altezza del sensore sotto il PCB (misurato: 3,1 in tutto)
 // Tasto SMD 6x6, sul fondo con il cappuccio verso il launcher
-tact_body = [6.0, 6.0, 1.8]; // corpo senza cappuccio (misurato)
+tact_body = [6.4, 6.1, 1.8]; // corpo senza cappuccio e senza piedini (misurato): x lungo i piedini, y, altezza
 tact_h    = 3.0;            // altezza totale, cappuccio compreso (misurato)
 tact_legs = 8.0;
 // ESP32-C3 SuperMini
@@ -328,7 +328,8 @@ module supports() {
 // sostenuta dalla torretta con uno smusso, perche' sotto passa il vassoio; sui lati Y
 // due colonnine tra i piedini.
 module btn_guides() {
-    tx = tact_body[0] / 2 + 0.15; ty = tact_body[1] / 2 + 0.15;
+    // qui il tasto e' ruotato di 90 gradi: piedini lungo Y
+    tx = tact_body[1] / 2 + 0.15; ty = tact_body[0] / 2 + 0.15;
     zt = z_btn_tact + tact_body[2] - 0.6;   // cima delle guide
     wx = -16 + wall;                         // faccia interna della parete, qui
     x1 = -14.5 + 5.9;                        // fianco +X della torretta
@@ -342,7 +343,7 @@ module btn_guides() {
     zx = oled ? min(zt, z_lid - oled_ring - 0.3) : zt;
     translate([btn_x + tx, btn_y - 2.5, z_btn_tact - eps]) cube([1, 5, zx - z_btn_tact + eps]);
     crush([btn_x + tx, btn_y], [-1, 0], 0.15, z_btn_tact, zx);
-    crush([wx, btn_y], [1, 0], btn_x - tact_body[0] / 2 - wx, z_btn_tact, zt);
+    crush([wx, btn_y], [1, 0], btn_x - tact_body[1] / 2 - wx, z_btn_tact, zt);
     for (s = [-1, 1]) {
         translate([btn_x - 1, s > 0 ? btn_y + ty : btn_y - ty - 1, z_floor - eps]) cube([2, 1, zt - z_floor + eps]);
         crush([btn_x, btn_y + s * ty], [0, -s], 0.15, z_btn_tact, zt);
@@ -567,7 +568,7 @@ module tp4056(shr = 0) {
 
 // Tasto esterno: stesso tasto della presenza, girato col cappuccio verso l'alto e i piedini lungo Y
 module btn_tact(shr = 0) translate([btn_x, btn_y, 0]) {
-    color("#202020") blk([-tact_body[0] / 2, -tact_body[1] / 2, z_btn_tact], tact_body, shr);
+    color("#202020") blk([-tact_body[1] / 2, -tact_body[0] / 2, z_btn_tact], [tact_body[1], tact_body[0], tact_body[2]], shr);
     color("silver") blk([-1.5, -1.5, z_btn_tact + tact_body[2] - eps], [3, 3, tact_cap_l + eps], shr);
     color("gold") for (s = [-1, 1]) blk([s * 2.25 - 0.35, -tact_legs / 2, z_btn_tact], [0.7, tact_legs, 0.4], shr);
 }
