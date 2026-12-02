@@ -132,7 +132,7 @@ Per smontare: solleva il lato -X del QRE con un'unghia, poi il bordo posteriore 
 
 ![Passo 2](../hardware/img/montaggio/passo_2.png)
 
-Il vassoio entra dal fondo del corpo: la fascia resta fuori e appoggia al fondo. Fissalo con qualche goccia di colla lungo il bordo; la spinta del pistoncino lo tiene comunque premuto contro il corpo.
+Il vassoio entra dal fondo del corpo, a pressione: attorno all'apertura c'è un collare con otto costoline, che hanno l'invito in basso. Spingi finché la fascia appoggia al fondo: è la battuta, e la fascia resta fuori. Niente colla; per toglierlo spingilo da dentro. Col dispositivo sul launcher la spinta del pistoncino lo tiene comunque premuto contro il corpo.
 
 ### 3. SuperMini
 
