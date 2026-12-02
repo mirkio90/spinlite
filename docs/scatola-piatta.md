@@ -123,7 +123,7 @@ Niente colla: i componenti si tengono da soli e si possono togliere. Due sistemi
 
 Prima il tasto, poi il sensore, in quest'ordine:
 
-- **Tasto SMD 6×6:** salda due fili su due piedini che si collegano solo a tasto premuto (trovali col tester). Infila il tasto inclinato, col bordo anteriore sotto il dentino della sponda davanti, poi abbassa il bordo posteriore tra le costoline, col cappuccio nel foro. Il dentino regge la spinta del pistoncino.
+- **Tasto SMD 6×6:** salda due fili su due piedini che si collegano solo a tasto premuto (trovali col tester). Infila il tasto inclinato, col bordo anteriore sotto il dentino della sponda davanti, poi abbassa il bordo posteriore tra le costoline, col cappuccio nel foro. Il pistoncino spinge il tasto verso l'alto: davanti lo tiene il dentino, dietro una barretta che scende dal coperchio e, a coperchio chiuso, si ferma 0,15 mm sopra il bordo posteriore. A coperchio aperto il tasto resta su solo per le costoline: è normale. Le saldature sui piedini posteriori vanno tenute piccole e i fili fatti uscire di lato, perché la barretta passa subito davanti a quei piedini.
 - **QRE1113:** salda i tre fili direttamente al breakout, senza pettine, sul lato -X. Infila il bordo +X sotto il dentino, poi abbassa il lato -X tra le due costoline, con il sensore nella finestra. Ora il PCB sta dietro al tasto e non lo lascia scivolare fuori dal dentino.
 
 Per smontare: solleva il lato -X del QRE con un'unghia, poi il bordo posteriore del tasto.

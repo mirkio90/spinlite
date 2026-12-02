@@ -173,6 +173,7 @@ assert(!oled || z_oled >= z_tact + tact_body[2] + 2.5, "manca lo spazio per i fi
 assert(!oled || oled_y + oled_pocket_l / 2 + 1.2 < sm_y0 - fit / 2, "OLED troppo lungo: la cornice arriva sopra la SuperMini");
 assert(!oled || oled_y - oled_pocket_l / 2 - 1.2 > back_y + wall, "OLED contro la parete posteriore");
 assert(!oled || oled_pocket_l > oled_pcb[1], "cornice dell'OLED piu' corta del PCB");
+assert(z_tact + tact_body[2] + lip_gap + 2.0 <= z_lid - (oled ? oled_ring : 0) - 0.8, "fermo del tasto: non resta posto per i fili sotto l'OLED");
 assert(!btn || btn_x + btn_flange / 2 <= -oled_pcb[0] / 2 - oled_fit / 2 - 1.2 - 0.2, "cappuccio contro la cornice dell'OLED");
 assert(!btn || z_btn_tact > z_floor, "tasto esterno troppo alto");
 
@@ -279,6 +280,22 @@ module oled_ribs() {
                 linear_extrude(oled_rib[0])
                     polygon([[0, zb], [0, z_lid + eps], [sx * oled_rib[1], z_lid + eps]]);
     }
+}
+
+// Fermo del tasto di presenza. Il pistoncino spinge il tasto dal basso: davanti lo tiene il
+// dentino del vassoio, dietro non c'e' posto per un altro dentino (c'e' il PCB del QRE) e
+// le sole costoline non bastano. Col coperchio chiuso una barretta scende dalla cornice
+// dell'OLED e si ferma lip_gap sopra il bordo posteriore del tasto. Alta 2 mm per non
+// flettere; sopra restano circa 0,9 mm per far passare i fili sotto l'OLED.
+// Sta tra il bordo del PCB del QRE e i piedini posteriori del tasto.
+module tact_hold() {
+    y0 = button_y - tact_body[1] / 2 - 0.3;  // sopra il bordo del QRE (piu' in basso)
+    y1 = button_y - tact_body[1] / 2 + 0.35; // prima dei piedini posteriori
+    zb = z_tact + tact_body[2] + lip_gap;    // faccia inferiore, sopra il tasto
+    zc = tray_top + 0.1;                     // piedi delle colonnine, sopra le sponde del vassoio
+    xc = oled_pcb[0] / 2 + oled_fit / 2;     // faccia interna delle pareti della cornice
+    for (s = [-1, 1]) translate([s > 0 ? xc - eps : -xc - 1.2 + eps, y0, zc]) cube([1.2, y1 - y0, z_lid - zc + eps]);
+    translate([-xc, y0, zb]) cube([2 * xc, y1 - y0, 2.0]);
 }
 
 // Incastro del vassoio: un collare attorno all'apertura del fondo porta il contatto da 1 mm
@@ -471,6 +488,7 @@ module lid() {
             }
             if (oled) oled_lock();
             if (oled) oled_ribs();
+            tact_hold();
             // bordo di centraggio
             difference() {
                 prism(z_lid - lip_h, z_lid + eps) offset(delta = -wall - clearance) outline();
