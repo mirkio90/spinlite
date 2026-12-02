@@ -179,6 +179,7 @@ void oledUpdate(uint32_t now, const LiveStatus &s) {
   ui.bestRpm = history.best;
   ui.launches = history.total;
   const int mv = sampler::batteryMv();
+  ui.batteryMeasured = PIN_BATTERY >= 0;
   ui.batteryMv = uint16_t(mv > 0 ? mv : 0);
   ui.batteryPercent = batteryPercent(mv);
   ui.bleConnected = ble::connected();

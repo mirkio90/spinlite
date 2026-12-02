@@ -43,7 +43,7 @@ int main(int argc, char **argv) {
   struct Case {
     const char *name;
     UiState s;
-  } cases[5];
+  } cases[6];
   cases[0].name = "ultimo";
   cases[0].s.status = "PRONTO";
   cases[0].s.lastRpm = 12345;
@@ -63,6 +63,11 @@ int main(int argc, char **argv) {
   cases[4].name = "nessun lancio";
   cases[4].s.status = "RIARMO";
   cases[4].s.batteryPercent = 5;
+  cases[5].name = "info senza batteria";
+  cases[5].s.page = UiState::Page::Info;
+  cases[5].s.launches = 3;
+  cases[5].s.batteryMeasured = false;
+  cases[5].s.bleConnected = true;
 
   Frame f;
   for (auto &c : cases) {

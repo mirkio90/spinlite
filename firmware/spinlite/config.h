@@ -27,8 +27,13 @@
 // Uscita analogica del sensore (AO del TCRT5000, OUT del QRE1113). Deve essere un pin ADC1 (GPIO0-4):
 // sul C3 l'ADC2 non funziona in modalita' continua (DMA).
 #define PIN_SENSOR 3
-// Partitore 100k/100k dalla batteria (dopo l'interruttore). -1 se non c'e'.
-#define PIN_BATTERY 4
+// Lettura della batteria: OPZIONALE e spenta di default (-1). Serve un partitore
+// 100k/100k dal pin 5V (dopo l'interruttore) a GPIO4, con un condensatore verso GND:
+// componenti volanti che nella scatola piatta non hanno una sede. Senza, l'app vede la
+// batteria piena e l'OLED non mostra la percentuale. Per attivarla: -DPIN_BATTERY=4.
+#ifndef PIN_BATTERY
+#define PIN_BATTERY -1
+#endif
 // LED blu sulla scheda (GPIO8, acceso a livello basso). -1 per disattivarlo.
 #define PIN_LED 8
 #define LED_ACTIVE_LOW 1

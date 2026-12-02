@@ -92,7 +92,7 @@ Fatto e verificato:
 1. **Prova senza sensore** (la SuperMini c'e' gia'): `docs/prova-senza-sensore.md`, comando `test`, poi handle BLE con nRF Connect. Poi **flashare e provare con il segnale vero** (`pio run -t upload`, poi `pio device monitor`). Il `test` si arma da solo, i lanci veri invece richiedono il tasto su GPIO5. Controllare all'avvio la riga "ADC: frequenza misurata" (atteso ~10.000 Hz), poi `raw` girando l'albero a mano, regolare vite del TCRT e `minmark`, poi `fronti`.
 2. **Verificare gli handle BLE con nRF Connect**: f001 valore = 15, f002 valore = 17, CCCD = 18. Dipende da quanti attributi NimBLE mette nei servizi GAP/GATT; se non tornano, valutare di aggiungere o togliere attributi prima del nostro service.
 3. **Provare le app**: BeyGear, Spin Meter, Beyblader Helper, 321GoShoot, dashboard del progetto.
-4. Provare l'OLED (driver I2C mai provato) e la lettura batteria col partitore.
+4. Provare l'OLED (driver I2C mai provato).
 5. **Stampa di prova** della scatola piatta, `hardware/enclosure/spinlite_flat.scad`, partendo dallo spezzone (`part = "prova"`): aggancio al launcher, tasto sul pistoncino, maniglia a T libera, poi misure dei componenti veri (lista in `docs/scatola-piatta.md`). Verificata solo a CAD.
 6. Prima release: tag `v0.1.0` → la CI pubblica i `.bin`.
 
@@ -180,13 +180,13 @@ Non adatti al C3 (servirebbe un S3): display a colori grandi e fluidi, elaborazi
 | Sensore VCC | 3V3 della SuperMini |
 | Sensore GND | GND |
 | QRE1113 OUT (o TCRT5000 AO) | GPIO3 (sul TCRT il DO resta scollegato) |
-| LiPo + (dopo l'interruttore) | partitore 100k/100k → GPIO4, **con 100 nF verso GND** sul punto centrale |
+| GPIO4 | libero: lettura batteria opzionale, spenta di default (`PIN_BATTERY -1`) |
 | Uscita del modulo di ricarica (TP4056 con protezione) | pin 5V della SuperMini, tramite l'interruttore |
 | OLED SDA / SCL (opzionale) | GPIO6 / GPIO7, alimentazione 3V3 |
 | Tasto presenza (obbligatorio) | GPIO5 e GND |
 | Tasto esterno | GPIO9 e GND, in parallelo al BOOT |
 
-Il condensatore sul partitore serve perché l'ADC campiona di continuo: senza, la sorgente da 50 kΩ falsa le letture.
+**Decisione (02/12/2026):** niente partitore della batteria. Componenti volanti senza sede nella scatola: Mirko l'ha bocciato. `PIN_BATTERY` vale -1 di default (pattern ADC `[S,S,S,S]` a 40 kHz, A0 con batteria 250, OLED senza percentuale); chi lo vuole compila con `-DPIN_BATTERY=4` e monta 100k/100k + condensatore tra GPIO4 e GND.
 
 ## Trappole note dell'ESP32-C3
 

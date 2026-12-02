@@ -8,7 +8,7 @@ Leggi prima la sezione [Limiti](#limiti): cosa misura SpinLite non è esattament
 
 La lista completa, con link per ordinare, requisiti e prezzi, è in **[hardware/BOM.md](../hardware/BOM.md)**.
 
-In breve: ESP32-C3 SuperMini, sensore **QRE1113 analogico**, LiPo 1S, TP4056 con protezione, interruttore, partitore per la batteria, due tasti, OLED, scatola piatta stampata, viti M2. **Circa 17-21 €**, 15-19 € senza OLED.
+In breve: ESP32-C3 SuperMini, sensore **QRE1113 analogico**, LiPo 1S, TP4056 con protezione, interruttore, due tasti, OLED, scatola piatta stampata, viti M2. **Circa 17-21 €**, 15-19 € senza OLED.
 
 ## 2. Cablaggio
 
@@ -19,7 +19,6 @@ In breve: ESP32-C3 SuperMini, sensore **QRE1113 analogico**, LiPo 1S, TP4056 con
 | Sensore VCC | 3V3 della SuperMini (non 5V: l'uscita deve restare entro la scala dell'ADC) |
 | Sensore GND | GND |
 | QRE1113 **OUT**, oppure TCRT5000 **AO** | GPIO3 (sul TCRT il pin DO resta scollegato) |
-| LiPo + (dopo l'interruttore) | partitore 100k/100k → GPIO4, **con 100 nF verso GND** sul punto centrale |
 | Uscita del modulo di ricarica (TP4056 con protezione) | pin 5V della SuperMini, tramite l'interruttore |
 | Tasto di presenza, premuto dal pistoncino | GPIO5 e GND |
 | Tasto esterno | GPIO9 e GND, in parallelo al BOOT |
@@ -27,16 +26,19 @@ In breve: ESP32-C3 SuperMini, sensore **QRE1113 analogico**, LiPo 1S, TP4056 con
 
 Note:
 
-- Il condensatore da 100 nF è necessario. L'ADC campiona di continuo e, senza, la sorgente da 50 kΩ falsa la lettura della batteria.
 - Collega l'uscita (OUT+ / OUT-) del TP4056, non i pin B+/B- della batteria, al resto del circuito. La LiPo va su B+/B-.
-- Il sensore deve stare su GPIO3 e la batteria su GPIO4: sul C3 l'ADC in modalità continua funziona solo su ADC1 (GPIO0-4).
-- Senza il partitore il firmware funziona lo stesso, ma non conosce la batteria.
+- Il sensore deve stare su GPIO3: sul C3 l'ADC in modalità continua funziona solo su ADC1 (GPIO0-4).
+- **GPIO4 resta scollegato.** La lettura della batteria è spenta nel firmware (`PIN_BATTERY = -1`): l'app vede la batteria piena e l'OLED non mostra la percentuale. Vedi [lettura della batteria (opzionale)](#lettura-della-batteria-opzionale).
 - Il **tasto di presenza è obbligatorio**: senza, ogni lancio viene scartato. Vedi [presenza della trottola](presenza-trottola.md).
 - **Collega la USB della SuperMini solo con l'interruttore spento.** Il pin 5V della SuperMini è collegato alla USB: con l'interruttore acceso, i 5 V della USB arrivano all'OUT+ del TP4056 e da lì alla LiPo, senza il controllo di carica. La protezione del TP4056 stacca verso 4,3 V, ma è un'emergenza, non un caricatore. La ricarica normale passa dalla USB-C del TP4056, con l'interruttore come vuoi.
-- Il partitore si può saldare direttamente sui pin della SuperMini: 5V, GND e GPIO4 sono sulla stessa fila. Il pin 5V è già "la LiPo dopo l'interruttore".
-- Con la USB della SuperMini collegata, il partitore legge la tensione della USB e la batteria risulta al 100%. Non fa danni: la lettura vale solo a batteria.
 - Pull-up: non servono resistenze esterne. GPIO5 usa il pull-up interno, GPIO9 quello del BOOT, l'OLED ha i suoi sull'I2C.
 - Ordine dei pin e passi di saldatura nella scatola: [scatola piatta, collegamenti](scatola-piatta.md#7-collegamenti).
+
+### Lettura della batteria (opzionale)
+
+Di serie **non c'è**: servirebbe un partitore a componenti volanti (100k dal pin 5V a GPIO4, 100k da GPIO4 a GND, un condensatore tra GPIO4 e GND) e nella scatola piatta non ha una sede. Il TP4056 con protezione stacca comunque la cella quando è scarica.
+
+Chi la vuole lo monta e compila con `-DPIN_BATTERY=4` (per esempio `PLATFORMIO_BUILD_FLAGS=-DPIN_BATTERY=4`). La SuperMini legge la batteria solo con la sua USB scollegata: con la USB vede i 5 V e segna 100%. Va bene anche un "voltage sensor module" già fatto, impostando `BATTERY_DIVIDER_RATIO` al suo rapporto (5 per quelli da 0-25 V).
 
 ### Corrente di carica del TP4056
 

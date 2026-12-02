@@ -61,7 +61,9 @@ void thousands(char *out, size_t n, uint32_t v) {
 void header(Frame &f, const char *left, const UiState &s) {
   f.text(0, 0, left);
   char right[12];
-  if (s.batteryPercent < 0) {
+  if (!s.batteryMeasured) {
+    right[0] = '\0';
+  } else if (s.batteryPercent < 0) {
     snprintf(right, sizeof right, "USB");
   } else {
     snprintf(right, sizeof right, "%d%%", s.batteryPercent);
@@ -151,7 +153,9 @@ void render(Frame &f, const UiState &s) {
     header(f, "INFO", s);
     snprintf(line, sizeof line, "LANCI %lu", (unsigned long)s.launches);
     f.text(0, 12, line);
-    if (s.batteryPercent >= 0) {
+    if (!s.batteryMeasured) {
+      snprintf(line, sizeof line, "BATT --");
+    } else if (s.batteryPercent >= 0) {
       snprintf(line, sizeof line, "BATT %u.%02uV", s.batteryMv / 1000, (s.batteryMv % 1000) / 10);
     } else {
       snprintf(line, sizeof line, "BATT USB");

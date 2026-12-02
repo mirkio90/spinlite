@@ -34,7 +34,8 @@ struct UiState {
   uint16_t lastRpm = 0;
   uint16_t bestRpm = 0;
   uint32_t launches = 0;
-  int batteryPercent = -1; // -1 = alimentato da USB
+  bool batteryMeasured = true; // false: lettura della batteria non montata (PIN_BATTERY = -1)
+  int batteryPercent = -1;     // -1 = alimentato da USB
   uint16_t batteryMv = 0;
   bool bleConnected = false;
   const char *message = nullptr; // messaggio temporaneo a tutto schermo
