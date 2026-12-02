@@ -18,7 +18,7 @@ Lista ufficiale dei componenti, quella da cui partire per ordinare. La guida la 
 | 6 | Resistenza 100 kΩ | 2 | Partitore per leggere la tensione della batteria. | da scegliere | 0,05 € |
 | 7 | Condensatore ceramico 100 nF ("104") | 1 | Sul punto centrale del partitore, verso GND. A disco, reofori lunghi: si salda in linea. | [AliExpress](https://it.aliexpress.com/item/1005008483990919.html) (variante 100nF 104) | 1,79 € per 50 |
 | 8 | OLED SSD1306 128x32 I2C da 0,91" | 1 | Consigliato: finestra e cornice sono già nel coperchio. 4 pin (GND, VCC, SCL, SDA), senza pettine: 4 fili saldati alle piazzole. Firmware `spinlite_qre_oled`. Chi non lo vuole imposta `oled = false`. | da scegliere | 1,5-2 € |
-| 9 | Tasto **SMD 6×6, altezza 3,4 mm** | 2 | Uno per la presenza della trottola, premuto dal pistoncino ([dettagli](../docs/presenza-trottola.md)), uno come tasto esterno in parallelo al BOOT. **Obbligatori:** senza il primo il firmware scarta tutti i lanci. | da scegliere | ~0,5-1 € |
+| 9 | Tasto **SMD 6×6, altezza 3 mm** (corpo 1,8 mm) | 2 | Uno per la presenza della trottola, premuto dal pistoncino ([dettagli](../docs/presenza-trottola.md)), uno come tasto esterno in parallelo al BOOT. **Obbligatori:** senza il primo il firmware scarta tutti i lanci. | da scegliere | ~0,5-1 € |
 | 10 | Filo sottile (circa 28-30 AWG), stagno, guaina termorestringente | – | Niente pettini né connettori: tutti i collegamenti sono saldati. | da scegliere | 1 € |
 
 ## Stampa 3D e viteria

@@ -74,11 +74,11 @@ posts = [[-14.5, -5], [14.5, -5], [13.0, 21.8], [-13.0, 21.8], [-14.5, 59.3],
 // ---- Componenti (misura i tuoi e correggi) ----
 fit       = 0.4;
 // QRE1113 su breakout: lato lungo di traverso, sensore al centro
-qre_pcb   = [14, 9, 1.6];   // x, y, spessore
-qre_h     = 1.8;            // altezza del sensore sotto il PCB
+qre_pcb   = [14, 9, 1.4];   // x, y, spessore (misurato: 1,4)
+qre_h     = 1.7;            // altezza del sensore sotto il PCB (misurato: 3,1 in tutto)
 // Tasto SMD 6x6, sul fondo con il cappuccio verso il launcher
-tact_body = [6.0, 6.0, 2.2];
-tact_h    = 3.4;            // altezza totale, cappuccio compreso
+tact_body = [6.0, 6.0, 1.8]; // corpo senza cappuccio (misurato)
+tact_h    = 3.0;            // altezza totale, cappuccio compreso (misurato)
 tact_legs = 8.0;
 // ESP32-C3 SuperMini
 sm_l = 22.5; sm_w = 18; sm_pcb = 1.0;
