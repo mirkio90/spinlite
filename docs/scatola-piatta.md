@@ -170,7 +170,7 @@ Salda i collegamenti come nello schema: tasto di presenza tra GPIO5 e GND, tasto
 
 Nell'immagine il coperchio è capovolto.
 
-- **OLED:** salda quattro fili direttamente alle piazzole, senza pettine, con i pin verso il retro. Fissalo nella cornice con il vetro contro la finestra e una goccia di colla sui bordi. SDA su GPIO6, SCL su GPIO7, alimentazione a 3V3.
+- **OLED:** salda quattro fili direttamente alle piazzole, senza pettine, con i pin verso il retro. Va nella cornice a incastro, con il vetro contro la finestra: infila prima il lato senza pin, col bordo del PCB sopra il dentino della linguetta, poi spingi dentro il lato dei pin tra le costoline. Niente colla; per toglierlo tira fuori il lato dei pin. SDA su GPIO6, SCL su GPIO7, alimentazione a 3V3.
 - **Cappuccio del tasto esterno:** nel suo foro, con la flangia verso l'interno.
 
 ### 9. Clip

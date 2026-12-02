@@ -37,7 +37,7 @@ Un kit assortito di viti M2 (circa 3-5 €) basta per molti dispositivi. Il cost
 
 | # | Componente | Note | Prezzo |
 | --- | --- | --- | --- |
-| 15 | Colla a caldo | Solo per l'OLED: vassoio, QRE1113, tasti e TP4056 si tengono da soli (dentini e costoline). | 1-2 € se non l'hai |
+| 15 | Colla a caldo | Facoltativa: tutti i componenti si tengono da soli (dentini e costoline). Serve solo se un incastro viene lento. | 1-2 € se non l'hai |
 | 16 | Gommapiuma da 0,5 mm o biadesivo in schiuma | Tra LiPo e fondo. | < 1 € |
 
 ## Attrezzi
