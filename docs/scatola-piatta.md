@@ -162,7 +162,41 @@ Sulla torretta accanto al vassoio, cappuccio verso l'alto e piedini lungo il cor
 
 ![Schema di cablaggio](img/cablaggio.svg)
 
-Salda i collegamenti come nello schema: tasto di presenza tra GPIO5 e GND, tasto esterno tra GPIO9 e GND. Lascia i fili abbastanza lunghi da poter aprire il coperchio, perché l'OLED è attaccato a lui.
+Sulla SuperMini i pin sono in due file. Con la USB-C in alto, controllando sempre la serigrafia della propria scheda:
+
+- **fila dell'alimentazione:** 5V, GND, 3V3, GPIO4 (batteria), GPIO3 (sensore). Qui arrivano TP4056, partitore e QRE1113;
+- **fila dei segnali:** GPIO5 (presenza), GPIO6 (SDA), GPIO7 (SCL), GPIO9 (tasto esterno). Qui arrivano i tasti e l'OLED.
+
+| Da | A | Note |
+| --- | --- | --- |
+| LiPo + / − | TP4056 B+ / B− | taglia il connettore un filo alla volta, per non mettere in corto i due capi |
+| TP4056 OUT+ | interruttore → pin 5V | il 5V passa per il regolatore della scheda, che dà 3,3 V stabili |
+| TP4056 OUT− | GND | |
+| pin 5V | 100k → GPIO4 → 100k → GND, più 100 nF tra GPIO4 e GND | partitore saldato sui pin, disteso e sotto guaina; se puoi, SMD 0805 o 1206 |
+| QRE1113 VCC / OUT | 3V3 / GPIO3 | |
+| tasto di presenza | GPIO5 e GND | due piedini che si chiudono premendo (tester) |
+| tasto esterno | GPIO9 e GND | in parallelo al BOOT |
+| OLED VCC / GND / SDA / SCL | 3V3 / GND / GPIO6 / GPIO7 | l'ordine dei pin cambia tra i modelli |
+
+> **Attenzione:** collega la USB della SuperMini solo con l'interruttore **spento**. Acceso, i 5 V della USB passano dal pin 5V all'OUT+ del TP4056 e arrivano alla LiPo senza controllo di carica. Ricarica sempre dalla USB-C del TP4056.
+
+**Fili:** silicone da 28-30 AWG, oppure filo per wire-wrap da 30 AWG; per l'alimentazione va bene anche il 26-28. Colori consigliati: rosso 5V, arancio 3V3, nero GND, verde e blu per SDA e SCL, giallo per gli altri segnali.
+
+**Masse:** nel pin GND finirebbero sei fili. Per ridurli:
+
+- nel vassoio unisci il GND del QRE a un piedino del tasto di presenza: dall'apertura salgono quattro fili (3V3, OUT, GND, GPIO5) invece di cinque;
+- il tasto esterno, che sta lì accanto, prende la massa da quella giunzione;
+- nel foro GND della SuperMini restano OUT−, il filo di massa del vassoio, il GND dell'OLED e i reofori del partitore. Attorcigliali e stagnali insieme prima di infilarli, oppure fai la giunzione fuori dalla scheda, sotto guaina. Lo stesso vale per i due fili del 3V3 (QRE e OLED).
+
+**Percorso:** i fili del vassoio e del tasto esterno passano sul lato +X della cornice dell'OLED. Quelli dell'OLED devono essere lunghi circa 8 cm, perché l'OLED è attaccato al coperchio e il coperchio si apre capovolto accanto al corpo. Tutti gli altri: percorso più corto, più 1-2 cm.
+
+**Ordine di lavoro:**
+
+1. Salda i fili su QRE, tasto di presenza, tasto esterno, OLED, interruttore e TP4056, con le estremità libere e lunghe.
+2. Prova l'alimentazione ancora senza SuperMini: con l'interruttore acceso, sui fili verso il pin 5V il tester deve leggere la tensione della LiPo. Col cavo nella USB-C del TP4056 si accende il LED rosso (in carica), poi il blu o il verde (carica finita).
+3. Monta tasto e QRE nel vassoio, poi il vassoio nel corpo (passi 1 e 2).
+4. Metti SuperMini, interruttore e TP4056 al loro posto (passi 3-5). **Taglia i fili a misura e saldali sulla SuperMini per ultimi**, partitore compreso: la SuperMini non passa dall'apertura del vassoio.
+5. Flasha la versione `spinlite_qre_oled`: quella base è tarata per il TCRT5000. Dalla console (USB della SuperMini, interruttore spento) prova `presenza` (premi il tasto a mano) e `raw` (gira l'albero). La batteria non si può leggere dalla console: con la USB collegata il partitore vede i 5 V della USB. Stacca il cavo, accendi l'interruttore e guardala sulla pagina info dell'OLED o nell'app.
 
 ### 8. OLED e cappuccio nel coperchio
 

@@ -1,114 +1,208 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Arial, Helvetica, sans-serif" font-size="14">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <title>Schema di cablaggio SpinLite</title>
-  <rect width="1120" height="560" fill="#ffffff"/>
-  <text x="560" y="28" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">SpinLite: schema di cablaggio</text>
-  <text x="560" y="48" text-anchor="middle" font-size="12" fill="#555">Rosso = positivo, nero = GND, blu = segnale sensore, verde = batteria (partitore), arancio/viola = I2C, azzurro = tasti</text>
+  <defs>
+    <!-- simbolo di massa: tutti i GND sono lo stesso nodo -->
+    <g id="gnd" stroke="#111" stroke-width="2" fill="none">
+      <line x1="0" y1="0" x2="0" y2="10"/>
+      <line x1="-9" y1="10" x2="9" y2="10"/>
+      <line x1="-6" y1="14" x2="6" y2="14"/>
+      <line x1="-3" y1="18" x2="3" y2="18"/>
+    </g>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
 
-  <!-- LiPo -->
-  <rect x="20" y="90" width="130" height="70" rx="6" fill="#e8f0fe" stroke="#333" stroke-width="2"/>
-  <text x="85" y="120" text-anchor="middle" font-weight="bold">LiPo 1S</text>
-  <text x="85" y="140" text-anchor="middle" font-size="12">502030, circa 250 mAh</text>
-  <text x="140" y="108" text-anchor="end" font-size="12" fill="#c00">+</text>
-  <text x="140" y="150" text-anchor="end" font-size="12">-</text>
+  <text x="600" y="30" text-anchor="middle" font-size="21" font-weight="bold" fill="#222">SpinLite: schema di cablaggio</text>
+  <text x="600" y="52" text-anchor="middle" font-size="12" fill="#555">Ordine dei pin della SuperMini con la USB-C in alto e i componenti verso di te: controlla la serigrafia della tua scheda.</text>
 
-  <!-- TP4056 -->
-  <rect x="210" y="90" width="150" height="110" rx="6" fill="#fff4e0" stroke="#333" stroke-width="2"/>
-  <text x="285" y="115" text-anchor="middle" font-weight="bold">TP4056</text>
-  <text x="285" y="133" text-anchor="middle" font-size="12">con protezione (DW01)</text>
-  <text x="285" y="151" text-anchor="middle" font-size="12">ingresso USB-C per ricarica</text>
-  <text x="218" y="108" font-size="12">B+</text><text x="218" y="190" font-size="12">B-</text>
-  <text x="352" y="108" text-anchor="end" font-size="12">OUT+</text><text x="352" y="190" text-anchor="end" font-size="12">OUT-</text>
+  <!-- ================= SuperMini ================= -->
+  <rect x="560" y="140" width="240" height="380" rx="10" fill="#1b5e20" stroke="#0d3311" stroke-width="2"/>
+  <rect x="650" y="118" width="60" height="34" rx="5" fill="#b0b5ba" stroke="#555" stroke-width="1.5"/>
+  <text x="680" y="140" text-anchor="middle" font-size="11" fill="#222">USB-C</text>
+  <rect x="645" y="290" width="70" height="70" rx="4" fill="#222"/>
+  <text x="680" y="321" text-anchor="middle" font-size="11" fill="#ddd">ESP32</text>
+  <text x="680" y="336" text-anchor="middle" font-size="11" fill="#ddd">C3</text>
+  <text x="680" y="190" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">SuperMini</text>
+  <text x="680" y="500" text-anchor="middle" font-size="11" fill="#cfe8cf">BOOT = GPIO9</text>
 
-  <!-- Interruttore -->
-  <rect x="425" y="90" width="90" height="40" rx="6" fill="#f0f0f0" stroke="#333" stroke-width="2"/>
-  <text x="470" y="115" text-anchor="middle" font-weight="bold">Interruttore</text>
-  <text x="470" y="82" text-anchor="middle" font-size="12">a slitta</text>
+  <g fill="#e0b84a" stroke="#7a5c10" stroke-width="1.5">
+    <circle cx="560" cy="210" r="6"/><circle cx="560" cy="250" r="6"/><circle cx="560" cy="290" r="6"/><circle cx="560" cy="330" r="6"/>
+    <circle cx="560" cy="370" r="6"/><circle cx="560" cy="410" r="6"/><circle cx="560" cy="440" r="6"/><circle cx="560" cy="470" r="6"/>
+    <circle cx="800" cy="210" r="6"/><circle cx="800" cy="250" r="6"/><circle cx="800" cy="290" r="6"/><circle cx="800" cy="330" r="6"/>
+    <circle cx="800" cy="370" r="6"/><circle cx="800" cy="410" r="6"/><circle cx="800" cy="440" r="6"/><circle cx="800" cy="470" r="6"/>
+  </g>
+  <g font-size="12" fill="#fff" font-weight="bold">
+    <text x="574" y="214">5V</text><text x="574" y="254">GND</text><text x="574" y="294">3V3</text><text x="574" y="334">GPIO4</text>
+    <text x="574" y="374">GPIO3</text>
+    <text x="786" y="214" text-anchor="end">GPIO5</text><text x="786" y="254" text-anchor="end">GPIO6</text><text x="786" y="294" text-anchor="end">GPIO7</text>
+    <text x="786" y="374" text-anchor="end">GPIO9</text><text x="786" y="414" text-anchor="end">GPIO10</text>
+  </g>
+  <g font-size="12" fill="#9fc79f">
+    <text x="574" y="414">GPIO2</text><text x="574" y="444">GPIO1</text><text x="574" y="474">GPIO0</text>
+    <text x="786" y="334" text-anchor="end">GPIO8 LED</text><text x="786" y="444" text-anchor="end">GPIO20</text><text x="786" y="474" text-anchor="end">GPIO21</text>
+  </g>
+  <text x="812" y="414" font-size="11" fill="#777">uscita del comando test</text>
 
-  <!-- SuperMini -->
-  <rect x="640" y="90" width="240" height="300" rx="8" fill="#e6f4ea" stroke="#333" stroke-width="2"/>
-  <text x="760" y="115" text-anchor="middle" font-weight="bold">ESP32-C3 SuperMini</text>
-  <text x="648" y="150" font-size="13">5V</text>
-  <text x="648" y="180" font-size="13">GND</text>
-  <text x="648" y="230" font-size="13">3V3</text>
-  <text x="872" y="150" text-anchor="end" font-size="13">GPIO3 (sensore)</text>
-  <text x="872" y="200" text-anchor="end" font-size="13">GPIO4 (batteria)</text>
-  <text x="872" y="250" text-anchor="end" font-size="13">GPIO5 (presenza)</text>
-  <text x="872" y="300" text-anchor="end" font-size="13">GPIO6 (SDA)</text>
-  <text x="872" y="330" text-anchor="end" font-size="13">GPIO7 (SCL)</text>
-  <text x="872" y="360" text-anchor="end" font-size="13">GPIO9 (BOOT)</text>
+  <!-- ================= Alimentazione ================= -->
+  <rect x="20" y="80" width="130" height="120" rx="8" fill="#e8f0fe" stroke="#333" stroke-width="2"/>
+  <text x="85" y="132" text-anchor="middle" font-weight="bold" font-size="14">LiPo 1S</text>
+  <text x="85" y="150" text-anchor="middle" font-size="11">502030, max 30 mm</text>
+  <text x="140" y="110" text-anchor="end" font-weight="bold" fill="#d32f2f">+</text>
+  <text x="140" y="180" text-anchor="end" font-weight="bold">−</text>
 
-  <!-- Fili alimentazione -->
-  <!-- LiPo + -> B+ -->
-  <polyline points="150,105 210,105" fill="none" stroke="#c00" stroke-width="3"/>
-  <!-- LiPo - -> B- -->
-  <polyline points="150,150 180,150 180,187 210,187" fill="none" stroke="#000" stroke-width="3"/>
-  <!-- OUT+ -> interruttore -->
-  <polyline points="360,105 425,105" fill="none" stroke="#c00" stroke-width="3"/>
-  <!-- interruttore -> nodo +batt dopo interruttore -> 5V -->
-  <polyline points="515,105 580,105 580,147 640,147" fill="none" stroke="#c00" stroke-width="3"/>
-  <circle cx="580" cy="105" r="4" fill="#c00"/>
-  <text x="520" y="98" font-size="11" fill="#c00">+ dopo interr.</text>
-  <!-- OUT- -> GND -->
-  <polyline points="360,187 600,187 600,177 640,177" fill="none" stroke="#000" stroke-width="3"/>
-  <circle cx="600" cy="187" r="4" fill="#000"/>
+  <rect x="190" y="80" width="140" height="120" rx="8" fill="#fff4e0" stroke="#333" stroke-width="2"/>
+  <text x="260" y="128" text-anchor="middle" font-weight="bold" font-size="14">TP4056</text>
+  <text x="260" y="145" text-anchor="middle" font-size="11">con protezione</text>
+  <text x="260" y="160" text-anchor="middle" font-size="11">USB-C = ricarica</text>
+  <text x="196" y="109" font-size="11">B+</text><text x="196" y="179" font-size="11">B−</text>
+  <text x="324" y="109" text-anchor="end" font-size="11">OUT+</text><text x="324" y="179" text-anchor="end" font-size="11">OUT−</text>
 
-  <!-- Partitore -->
-  <polyline points="580,105 580,230" fill="none" stroke="#2e7d32" stroke-width="3"/>
-  <rect x="560" y="230" width="40" height="50" fill="#fff" stroke="#333" stroke-width="2"/>
-  <text x="580" y="260" text-anchor="middle" font-size="12">100k</text>
-  <polyline points="580,280 580,300" fill="none" stroke="#2e7d32" stroke-width="3"/>
-  <circle cx="580" cy="300" r="4" fill="#2e7d32"/>
-  <rect x="560" y="320" width="40" height="50" fill="#fff" stroke="#333" stroke-width="2"/>
-  <text x="580" y="350" text-anchor="middle" font-size="12">100k</text>
-  <polyline points="580,300 580,320" fill="none" stroke="#2e7d32" stroke-width="3"/>
-  <polyline points="580,370 580,400 600,400" fill="none" stroke="#000" stroke-width="3"/>
-  <!-- punto centrale -> GPIO4 -->
-  <polyline points="580,300 620,300 620,197 640,197" fill="none" stroke="#2e7d32" stroke-width="3"/>
-  <!-- condensatore -->
-  <polyline points="620,300 620,320" fill="none" stroke="#2e7d32" stroke-width="2"/>
-  <line x1="608" y1="320" x2="632" y2="320" stroke="#333" stroke-width="3"/>
-  <line x1="608" y1="328" x2="632" y2="328" stroke="#333" stroke-width="3"/>
-  <polyline points="620,328 620,345" fill="none" stroke="#000" stroke-width="2"/>
-  <text x="636" y="326" font-size="12">100 nF</text>
-  <text x="620" y="360" text-anchor="middle" font-size="11">GND</text>
-  <text x="604" y="404" font-size="11">GND</text>
-  <text x="520" y="290" text-anchor="end" font-size="11" fill="#2e7d32">partitore batteria</text>
+  <rect x="365" y="88" width="80" height="34" rx="6" fill="#eeeeee" stroke="#333" stroke-width="2"/>
+  <text x="405" y="110" text-anchor="middle" font-size="12" font-weight="bold">interrutt.</text>
+  <text x="405" y="80" text-anchor="middle" font-size="11" fill="#555">SS12F15</text>
 
-  <!-- Sensore -->
-  <rect x="20" y="260" width="200" height="130" rx="6" fill="#fde8e8" stroke="#333" stroke-width="2"/>
-  <text x="120" y="285" text-anchor="middle" font-weight="bold">Sensore QRE1113 analogico</text>
-  <text x="30" y="320" font-size="13">VCC</text>
-  <text x="30" y="345" font-size="13">GND</text>
-  <text x="30" y="370" font-size="13">OUT</text>
+  <g fill="none" stroke-width="3" stroke-linejoin="round">
+    <polyline points="150,105 190,105" stroke="#d32f2f"/>
+    <polyline points="150,175 190,175" stroke="#111"/>
+    <polyline points="330,105 365,105" stroke="#d32f2f"/>
+    <polyline points="445,105 500,105 500,210 560,210" stroke="#d32f2f"/>
+    <polyline points="330,175 355,175 355,182" stroke="#111"/>
+  </g>
+  <use href="#gnd" x="355" y="182"/>
+  <text x="508" y="200" font-size="12" font-weight="bold" fill="#d32f2f">5V</text>
 
+  <!-- GND e 3V3 della SuperMini -->
+  <polyline points="560,250 525,250 525,256" fill="none" stroke="#111" stroke-width="3"/>
+  <use href="#gnd" x="525" y="256"/>
+  <polyline points="560,290 532,290" fill="none" stroke="#ef6c00" stroke-width="3"/>
+  <rect x="490" y="280" width="42" height="20" rx="4" fill="#ef6c00"/>
+  <text x="511" y="295" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">3V3</text>
+
+  <!-- ================= Partitore batteria ================= -->
+  <g fill="none" stroke-width="3">
+    <polyline points="500,160 440,160 440,205" stroke="#d32f2f"/>
+    <polyline points="440,255 440,345" stroke="#2e7d32"/>
+    <polyline points="440,330 560,330" stroke="#2e7d32"/>
+    <polyline points="490,330 490,352" stroke="#2e7d32"/>
+    <polyline points="490,360 490,378" stroke="#111"/>
+    <polyline points="440,395 440,415" stroke="#111"/>
+  </g>
+  <circle cx="500" cy="160" r="5" fill="#d32f2f"/>
+  <circle cx="440" cy="330" r="5" fill="#2e7d32"/>
+  <circle cx="490" cy="330" r="5" fill="#2e7d32"/>
+  <rect x="431" y="205" width="18" height="50" fill="#fff" stroke="#333" stroke-width="2"/>
+  <rect x="431" y="345" width="18" height="50" fill="#fff" stroke="#333" stroke-width="2"/>
+  <line x1="476" y1="352" x2="504" y2="352" stroke="#333" stroke-width="3"/>
+  <line x1="476" y1="360" x2="504" y2="360" stroke="#333" stroke-width="3"/>
+  <use href="#gnd" x="440" y="415"/>
+  <use href="#gnd" x="490" y="378"/>
+  <text x="425" y="228" text-anchor="end" font-size="12">R1</text>
+  <text x="425" y="243" text-anchor="end" font-size="12">100k</text>
+  <text x="425" y="368" text-anchor="end" font-size="12">R2</text>
+  <text x="425" y="383" text-anchor="end" font-size="12">100k</text>
+  <text x="510" y="360" font-size="12">100 nF</text>
+  <text x="455" y="322" font-size="12" font-weight="bold" fill="#2e7d32">GPIO4 · batteria</text>
+  <text x="360" y="455" font-size="11" fill="#555">partitore saldato sui pin,</text>
+  <text x="360" y="469" font-size="11" fill="#555">disteso e sotto guaina</text>
+
+  <!-- ================= Vassoio: QRE + tasto di presenza ================= -->
+  <rect x="300" y="590" width="600" height="190" rx="10" fill="#f7f7f7" stroke="#888" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="315" y="770" font-size="12" font-weight="bold" fill="#666">VASSOIO (sotto il corpo, i fili salgono dall'apertura)</text>
+
+  <rect x="330" y="640" width="170" height="100" rx="6" fill="#263238" stroke="#111" stroke-width="2"/>
+  <text x="415" y="690" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">QRE1113</text>
+  <text x="415" y="708" text-anchor="middle" font-size="11" fill="#cfd8dc">breakout analogico</text>
+  <g font-size="11" fill="#fff"><text x="370" y="655" text-anchor="middle">VCC</text><text x="415" y="655" text-anchor="middle">OUT</text><text x="460" y="655" text-anchor="middle">GND</text></g>
+
+  <!-- GPIO3 -> OUT -->
+  <polyline points="560,370 540,370 540,560 415,560 415,640" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+  <text x="548" y="470" font-size="12" font-weight="bold" fill="#1565c0" transform="rotate(90 548 470)">GPIO3 · sensore</text>
   <!-- VCC -> 3V3 -->
-  <polyline points="70,315 70,430 430,430 430,227 640,227" fill="none" stroke="#c00" stroke-width="3" stroke-dasharray="0"/>
-  <!-- GND sensore -> GND -->
-  <polyline points="70,340 90,340 90,450 600,450 600,400" fill="none" stroke="#000" stroke-width="3"/>
-  <!-- OUT -> GPIO3 -->
-  <polyline points="70,365 110,365 110,420 460,420 460,160 640,160" fill="none" stroke="#1565c0" stroke-width="3"/>
-  <text x="300" y="414" text-anchor="middle" font-size="11" fill="#1565c0">OUT verso GPIO3</text>
-  <text x="300" y="444" text-anchor="middle" font-size="11" fill="#c00">VCC a 3V3</text>
-  <text x="300" y="464" text-anchor="middle" font-size="11" fill="#000">GND comune</text>
+  <polyline points="370,640 370,618" fill="none" stroke="#ef6c00" stroke-width="3"/>
+  <rect x="349" y="598" width="42" height="20" rx="4" fill="#ef6c00"/>
+  <text x="370" y="613" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">3V3</text>
+  <!-- masse unite nel vassoio -->
+  <polyline points="460,640 460,615 700,615 700,650" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="580" cy="615" r="5" fill="#111"/>
+  <polyline points="580,615 580,625" fill="none" stroke="#111" stroke-width="3"/>
+  <use href="#gnd" x="580" y="625"/>
+  <text x="520" y="672" font-size="11" fill="#333">masse unite qui:</text>
+  <text x="520" y="686" font-size="11" fill="#333">sale un solo filo GND</text>
 
-  <!-- OLED -->
-  <rect x="640" y="430" width="240" height="100" rx="6" fill="#f3e8fd" stroke="#333" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="760" y="455" text-anchor="middle" font-weight="bold">OLED SSD1306 128x32 (opzionale)</text>
-  <text x="650" y="480" font-size="12">VCC a 3V3, GND a GND</text>
-  <text x="650" y="500" font-size="12">SDA a GPIO6, SCL a GPIO7</text>
-  <polyline points="760,430 760,330 872,330" fill="none" stroke="#6a1b9a" stroke-width="2" stroke-dasharray="5 3"/>
-  <polyline points="780,430 780,300 872,300" fill="none" stroke="#ef6c00" stroke-width="2" stroke-dasharray="5 3"/>
-  <text x="20" y="540" font-size="12" fill="#555">Il condensatore da 100 nF sul punto centrale del partitore e' necessario: l'ADC campiona di continuo.</text>
-  <text x="20" y="556" font-size="12" fill="#555">Il tasto di presenza e' obbligatorio: senza, il firmware scarta tutti i lanci. Il tasto esterno e' in parallelo al BOOT.</text>
-  <!-- Tasti -->
-  <rect x="930" y="205" width="175" height="85" rx="6" fill="#e0f7fa" stroke="#333" stroke-width="2"/>
-  <text x="1017" y="230" text-anchor="middle" font-weight="bold">Tasto di presenza</text>
-  <text x="1017" y="250" text-anchor="middle" font-size="12">premuto dal pistoncino</text>
-  <text x="1017" y="270" text-anchor="middle" font-size="12">altro contatto a GND</text>
-  <polyline points="880,246 930,246" fill="none" stroke="#00838f" stroke-width="3"/>
-  <rect x="930" y="315" width="175" height="85" rx="6" fill="#e0f7fa" stroke="#333" stroke-width="2"/>
-  <text x="1017" y="340" text-anchor="middle" font-weight="bold">Tasto esterno</text>
-  <text x="1017" y="360" text-anchor="middle" font-size="12">in parallelo al BOOT</text>
-  <text x="1017" y="380" text-anchor="middle" font-size="12">altro contatto a GND</text>
-  <polyline points="880,356 930,356" fill="none" stroke="#00838f" stroke-width="3"/>
+  <!-- tasto di presenza -->
+  <rect x="680" y="660" width="100" height="60" rx="4" fill="#cfd8dc" stroke="#333" stroke-width="2"/>
+  <circle cx="730" cy="690" r="14" fill="#455a64"/>
+  <line x1="700" y1="650" x2="700" y2="660" stroke="#333" stroke-width="3"/>
+  <line x1="760" y1="650" x2="760" y2="660" stroke="#333" stroke-width="3"/>
+  <text x="730" y="740" text-anchor="middle" font-size="12" font-weight="bold">tasto di presenza</text>
+  <text x="730" y="755" text-anchor="middle" font-size="11" fill="#555">due piedini che si chiudono premendo</text>
+
+  <!-- GPIO5 -> tasto di presenza, con salti sopra i fili dell'OLED e del tasto esterno -->
+  <path d="M800 210 H840 V242 A8 8 0 0 1 840 258 V282 A8 8 0 0 1 840 298 V362 A8 8 0 0 1 840 378 V575 H760 V650" fill="none" stroke="#00838f" stroke-width="3" stroke-linejoin="round"/>
+  <text x="852" y="470" font-size="12" font-weight="bold" fill="#00838f" transform="rotate(90 852 470)">GPIO5 · presenza</text>
+
+  <!-- ================= OLED ================= -->
+  <rect x="930" y="120" width="230" height="190" rx="8" fill="#1a237e" stroke="#111" stroke-width="2"/>
+  <rect x="1005" y="140" width="140" height="150" rx="3" fill="#000"/>
+  <text x="1075" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#4fc3f7">OLED</text>
+  <text x="1075" y="227" text-anchor="middle" font-size="11" fill="#4fc3f7">128x32 I2C</text>
+  <g font-size="11" fill="#fff"><text x="938" y="174">VCC</text><text x="938" y="204">GND</text><text x="938" y="254">SDA</text><text x="938" y="294">SCL</text></g>
+  <g fill="none" stroke-width="3">
+    <polyline points="930,170 905,170" stroke="#ef6c00"/>
+    <polyline points="930,200 900,200 900,206" stroke="#111"/>
+    <polyline points="800,250 930,250" stroke="#6a1b9a"/>
+    <polyline points="800,290 930,290" stroke="#ad1457"/>
+  </g>
+  <rect x="863" y="160" width="42" height="20" rx="4" fill="#ef6c00"/>
+  <text x="884" y="175" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">3V3</text>
+  <use href="#gnd" x="900" y="206"/>
+  <text x="866" y="244" font-size="12" font-weight="bold" fill="#6a1b9a">SDA</text>
+  <text x="866" y="284" font-size="12" font-weight="bold" fill="#ad1457">SCL</text>
+  <text x="1045" y="328" text-anchor="middle" font-size="11" fill="#555">l'ordine dei pin cambia tra i modelli: leggi la serigrafia</text>
+
+  <!-- ================= Tasto esterno ================= -->
+  <polyline points="800,370 980,370" fill="none" stroke="#00838f" stroke-width="3"/>
+  <rect x="980" y="345" width="70" height="60" rx="4" fill="#cfd8dc" stroke="#333" stroke-width="2"/>
+  <circle cx="1015" cy="375" r="13" fill="#455a64"/>
+  <polyline points="1015,405 1015,418" fill="none" stroke="#111" stroke-width="3"/>
+  <use href="#gnd" x="1015" y="418"/>
+  <text x="1060" y="370" font-size="12" font-weight="bold">tasto esterno</text>
+  <text x="1060" y="385" font-size="11" fill="#555">in parallelo al BOOT</text>
+  <text x="872" y="362" font-size="12" font-weight="bold" fill="#00838f">GPIO9</text>
+
+  <!-- ================= Avviso ================= -->
+  <rect x="920" y="470" width="265" height="120" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="2"/>
+  <text x="935" y="495" font-size="14" font-weight="bold" fill="#c62828">⚠ USB della SuperMini</text>
+  <text x="935" y="515" font-size="12" fill="#333">collegala solo con l'interruttore</text>
+  <text x="935" y="531" font-size="12" fill="#333"><tspan font-weight="bold">spento</tspan>: acceso, i 5 V della USB</text>
+  <text x="935" y="547" font-size="12" fill="#333">arrivano alla LiPo senza controllo.</text>
+  <text x="935" y="569" font-size="12" fill="#333">Ricarica sempre dalla USB del TP4056.</text>
+
+  <!-- ================= Legenda ================= -->
+  <rect x="20" y="500" width="260" height="280" rx="8" fill="#fafafa" stroke="#bbb" stroke-width="1.5"/>
+  <text x="35" y="525" font-size="14" font-weight="bold">Legenda</text>
+  <g stroke-width="4">
+    <line x1="35" y1="545" x2="65" y2="545" stroke="#d32f2f"/>
+    <line x1="35" y1="565" x2="65" y2="565" stroke="#2e7d32"/>
+    <line x1="35" y1="585" x2="65" y2="585" stroke="#1565c0"/>
+    <line x1="35" y1="605" x2="65" y2="605" stroke="#00838f"/>
+    <line x1="35" y1="625" x2="65" y2="625" stroke="#6a1b9a"/>
+    <line x1="35" y1="645" x2="65" y2="645" stroke="#ad1457"/>
+  </g>
+  <g font-size="12">
+    <text x="75" y="549">5V: batteria dopo l'interruttore</text>
+    <text x="75" y="569">partitore della batteria</text>
+    <text x="75" y="589">segnale del sensore</text>
+    <text x="75" y="609">tasti</text>
+    <text x="75" y="629">I2C SDA</text>
+    <text x="75" y="649">I2C SCL</text>
+  </g>
+  <use href="#gnd" x="50" y="660"/>
+  <text x="75" y="675" font-size="12">GND: tutti allo stesso pin GND</text>
+  <rect x="29" y="690" width="42" height="20" rx="4" fill="#ef6c00"/>
+  <text x="50" y="705" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">3V3</text>
+  <text x="75" y="705" font-size="12">tutti al pin 3V3</text>
+  <circle cx="50" cy="728" r="5" fill="#111"/>
+  <text x="75" y="732" font-size="12">punto = fili saldati insieme</text>
+  <path d="M35 755 H42 A8 8 0 0 1 58 755 H65" fill="none" stroke="#111" stroke-width="3"/>
+  <text x="75" y="759" font-size="12">salto = fili che non si toccano</text>
 </svg>

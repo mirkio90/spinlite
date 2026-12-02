@@ -32,6 +32,11 @@ Note:
 - Il sensore deve stare su GPIO3 e la batteria su GPIO4: sul C3 l'ADC in modalità continua funziona solo su ADC1 (GPIO0-4).
 - Senza il partitore il firmware funziona lo stesso, ma non conosce la batteria.
 - Il **tasto di presenza è obbligatorio**: senza, ogni lancio viene scartato. Vedi [presenza della trottola](presenza-trottola.md).
+- **Collega la USB della SuperMini solo con l'interruttore spento.** Il pin 5V della SuperMini è collegato alla USB: con l'interruttore acceso, i 5 V della USB arrivano all'OUT+ del TP4056 e da lì alla LiPo, senza il controllo di carica. La protezione del TP4056 stacca verso 4,3 V, ma è un'emergenza, non un caricatore. La ricarica normale passa dalla USB-C del TP4056, con l'interruttore come vuoi.
+- Il partitore si può saldare direttamente sui pin della SuperMini: 5V, GND e GPIO4 sono sulla stessa fila. Il pin 5V è già "la LiPo dopo l'interruttore".
+- Con la USB della SuperMini collegata, il partitore legge la tensione della USB e la batteria risulta al 100%. Non fa danni: la lettura vale solo a batteria.
+- Pull-up: non servono resistenze esterne. GPIO5 usa il pull-up interno, GPIO9 quello del BOOT, l'OLED ha i suoi sull'I2C.
+- Ordine dei pin e passi di saldatura nella scatola: [scatola piatta, collegamenti](scatola-piatta.md#7-collegamenti).
 
 ## 3. Montaggio sul launcher
 
