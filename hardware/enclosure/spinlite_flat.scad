@@ -120,6 +120,7 @@ btn_d     = 4.0;   // gambo del cappuccio
 btn_hole  = 4.4;
 btn_flange = 6.5;  // flangia sotto il coperchio: il cappuccio non puo' uscire
 btn_out   = 1.0;   // quanto sporge dal coperchio
+btn_gap   = 0.3;   // aria tra flangia del cappuccio e tasto a riposo: assorbe gli errori di stampa e un tasto non del tutto in sede
 // Zone sottili del coperchio: fanno passare la luce dei LED con filamento chiaro
 led_t     = 0.6;   // spessore residuo
 led_zones = [[-15.5, 1.5, 31.4, 36.4], [-15.5, 1.5, 42.4, 47.4], [-10.8, 1.5, 36.4, 42.4], // LED della SuperMini (di traverso)
@@ -167,7 +168,7 @@ sf_slot = [sf_lever[0] + sf_travel + 0.6, sf_lever[1] + 0.6];
 oled_y    = oled_y0 + oled_pcb[1] / 2;
 z_oled    = z_lid - oled_glass[2] - oled_pcb[2]; // faccia inferiore del PCB dell'OLED
 z_btn     = z_lid - 1.0;                         // faccia inferiore della flangia del cappuccio
-z_btn_tact = z_btn - tact_h;                     // base del tasto esterno
+z_btn_tact = z_btn - tact_h - btn_gap;           // base del tasto esterno
 
 assert(!oled || z_oled >= z_tact + tact_body[2] + 2.5, "manca lo spazio per i fili sotto l'OLED");
 assert(!oled || oled_y + oled_pocket_l / 2 + 1.2 < sm_y0 - fit / 2, "OLED troppo lungo: la cornice arriva sopra la SuperMini");

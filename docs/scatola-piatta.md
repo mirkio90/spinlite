@@ -196,7 +196,7 @@ Chiudi con **9 viti M2×6**, che si avvitano nelle sedi in ottone. Tacco e appog
 7. **Retro a filo:** il corpo deve finire al bordo del launcher lato corda, e la maniglia a T riavvolta non deve toccarlo. Se sporge o rientra, correggi `rear_len`.
 8. **OLED:** misura il modulo (`oled_pcb`, `oled_glass`) e dov'è l'area visibile (`oled_win_dy`), che spesso non è al centro del PCB. Se il testo risulta capovolto, si cambia una riga del firmware (`0xA1, 0xC8` in `oled_ui.cpp`).
 9. **LED:** verifica che si vedano attraverso le zone sottili. Se non si vedono, con la posizione vera del LED si può aprire un foro.
-10. **Tasto esterno:** la corsa è di 0,25 mm. Il cappuccio deve appoggiare sul tasto senza premerlo a riposo.
+10. **Tasto esterno:** la corsa è di 0,25 mm, quindi basta poco per premerlo. Tra la flangia del cappuccio e il tasto ci sono 0,3 mm d'aria (`btn_gap`), più 0,2 mm sopra la flangia: il cappuccio balla un poco, ma chiudendo il coperchio il tasto non si preme da solo. Il tasto va spinto fino in fondo tra le costoline, appoggiato sulla torretta.
 
 ## Verifiche fatte a CAD
 
