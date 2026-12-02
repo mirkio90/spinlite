@@ -102,13 +102,14 @@ usb_pocket = [13, 0.8];
 
 // OLED 128x32 da 0,91": sotto il coperchio, sopra il vassoio. Non alza il corpo.
 oled      = true;
-oled_pcb  = [12.2, 38.2, 1.2]; // x, y, spessore (misura il tuo)
+oled_pcb  = [11.8, 37.8, 1.0]; // x, y, spessore (misurato)
 oled_glass = [11.5, 30, 1.4];  // vetro: x, y, spessore
 oled_win  = [6.5, 23];         // area visibile: x, y
 oled_win_dy = 0;               // scostamento dell'area visibile dal centro del PCB (misura il tuo)
 oled_y0   = -10;               // bordo del PCB dal lato dei pin: sopra il vano posteriore e il vassoio, la cornice finisce prima della SuperMini
 oled_fit  = 0.3;
 oled_ring = 2.4;               // altezza della cornice sotto il coperchio
+oled_lip_o = 0.5;              // dentino sotto il PCB: con 1 mm di spessore 0,6 non lascerebbe ruotare il PCB
 // Tasto esterno, in parallelo al BOOT (GPIO9): stesso tasto SMD della presenza + cappuccio stampato
 btn       = true;
 btn_x     = -11;
@@ -184,7 +185,7 @@ assert(!inserts || insert_hole <= post_d - 2.4, "colonnina troppo sottile attorn
 // lo spigolo superiore deve passare sotto il dentino
 assert(sqrt(pow(qre_pcb[2], 2) + pow(lip_o, 2)) <= qre_pcb[2] + lip_gap, "QRE1113: il dentino non lascia ruotare il PCB");
 assert(sqrt(pow(tact_body[2], 2) + pow(lip_o, 2)) <= tact_body[2] + lip_gap, "tasto: il dentino non lascia ruotare il tasto");
-assert(!oled || sqrt(pow(oled_pcb[2], 2) + pow(lip_o, 2)) <= oled_pcb[2] + lip_gap, "OLED: il dentino non lascia ruotare il PCB");
+assert(!oled || sqrt(pow(oled_pcb[2], 2) + pow(oled_lip_o, 2)) <= oled_pcb[2] + lip_gap, "OLED: il dentino non lascia ruotare il PCB");
 assert(!inserts || z_lid - (screw_len - lid_t) - 1.5 > z_floor - floor_t + 0.4, "vite troppo lunga: buca il fondo");
 
 // ---------------------------------------------------------------------------
@@ -257,7 +258,7 @@ module oled_lock() {
     for (x = [-4, 4]) crush([x, oled_y - l / 2], [0, 1], oled_fit / 2, zb, z_lid, true, 0.3);
     lz = z_oled - lip_gap;                   // faccia superiore del dentino, sotto il PCB
     translate([-4, oled_y + l / 2, lz - lip_th]) cube([8, 1.2, zb - lz + lip_th + eps]);
-    translate([-4, oled_y + l / 2 - lip_o, lz - lip_th]) cube([8, lip_o + eps, lip_th]);
+    translate([-4, oled_y + l / 2 - oled_lip_o, lz - lip_th]) cube([8, oled_lip_o + eps, lip_th]);
 }
 
 // Incastro del vassoio: un collare attorno all'apertura del fondo porta il contatto da 1 mm
