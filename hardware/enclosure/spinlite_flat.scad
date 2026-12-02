@@ -103,12 +103,12 @@ usb_pocket = [13, 0.8];
 // OLED 128x32 da 0,91": sotto il coperchio, sopra il vassoio. Non alza il corpo.
 oled      = true;
 oled_pcb  = [11.8, 37.8, 1.0]; // x, y, spessore (misurato)
-oled_glass = [11.5, 30, 1.4];  // vetro: x, y, spessore
+oled_glass = [11.5, 30, 1.9];  // vetro: x, y, spessore (misurato: 2,9 col PCB)
 oled_win  = [6.5, 23];         // area visibile: x, y
 oled_win_dy = 0;               // scostamento dell'area visibile dal centro del PCB (misura il tuo)
 oled_y0   = -10;               // bordo del PCB dal lato dei pin: sopra il vano posteriore e il vassoio, la cornice finisce prima della SuperMini
 oled_fit  = 0.3;
-oled_ring = 2.4;               // altezza della cornice sotto il coperchio
+oled_ring = oled_glass[2] + oled_pcb[2]; // cornice sotto il coperchio: arriva al fondo del PCB
 oled_lip_o = 0.5;              // dentino sotto il PCB: con 1 mm di spessore 0,6 non lascerebbe ruotare il PCB
 // Tasto esterno, in parallelo al BOOT (GPIO9): stesso tasto SMD della presenza + cappuccio stampato
 btn       = true;
@@ -249,8 +249,8 @@ module crush(p, d, gap, z0, z1, down = false, lead = 0.6) {
 // il basso. Sul lato corto opposto ai pin una linguetta scende dalla cornice e passa sotto
 // il PCB con un dentino; le costoline sui lati lunghi e sul lato dei pin lo spingono verso
 // il dentino. Si monta infilando prima il lato senza pin sopra il dentino, poi si spinge
-// dentro il lato dei pin. La cornice tocca il PCB solo per circa 1 mm (sotto c'e' la guida
-// del tasto esterno), quindi l'invito delle costoline e' corto.
+// dentro il lato dei pin. La cornice tocca il PCB per il suo spessore (1 mm), quindi
+// l'invito delle costoline e' corto.
 module oled_lock() {
     w = oled_pcb[0] + oled_fit; l = oled_pcb[1] + oled_fit;
     zb = z_lid - oled_ring;
@@ -318,8 +318,10 @@ module btn_guides() {
         translate([btn_x + tx + 1 - eps, btn_y - 2.5, z_btn_tact - eps]) cube([eps, 5, eps]);
         translate([x1 - eps, btn_y - 2.5, z_btn_tact - eps]) cube([btn_x + tx + 1 - x1 + eps, 5, eps]);
     }
-    translate([btn_x + tx, btn_y - 2.5, z_btn_tact - eps]) cube([1, 5, zt - z_btn_tact + eps]);
-    crush([btn_x + tx, btn_y], [-1, 0], 0.15, z_btn_tact, zt);
+    // la sponda +X sta sotto la cornice dell'OLED: si ferma 0,3 mm sotto di essa
+    zx = oled ? min(zt, z_lid - oled_ring - 0.3) : zt;
+    translate([btn_x + tx, btn_y - 2.5, z_btn_tact - eps]) cube([1, 5, zx - z_btn_tact + eps]);
+    crush([btn_x + tx, btn_y], [-1, 0], 0.15, z_btn_tact, zx);
     crush([wx, btn_y], [1, 0], btn_x - tact_body[0] / 2 - wx, z_btn_tact, zt);
     for (s = [-1, 1]) {
         translate([btn_x - 1, s > 0 ? btn_y + ty : btn_y - ty - 1, z_floor - eps]) cube([2, 1, zt - z_floor + eps]);
