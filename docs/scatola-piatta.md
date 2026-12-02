@@ -116,8 +116,17 @@ Sotto ogni sede c'è un foro più stretto, che accoglie la plastica spostata e l
 
 ![Passo 1](../hardware/img/montaggio/passo_1.png)
 
-- **QRE1113:** salda i tre fili direttamente al breakout, senza pettine. Sensore verso il basso nella finestra, PCB sugli appoggi tra le sponde, una goccia di colla a caldo sui bordi.
-- **Tasto SMD 6×6:** cappuccio nel foro verso il basso, tra le sponde. Salda due fili su due piedini che si collegano solo a tasto premuto (trovali col tester). Una goccia di colla.
+Niente colla: i componenti si tengono da soli e si possono togliere. Due sistemi, tutti rigidi:
+
+- **dentini fissi:** un labbro sopra il bordo del componente. Il pezzo entra di sbieco con un bordo sotto il dentino, poi si abbassa l'altro lato;
+- **costoline a schiacciamento:** nervature verticali sottili che invadono la sede di 0,15 mm. Il pezzo entra a pressione e resta fermo; si toglie tirando. In cima si assottigliano, per fare da invito.
+
+Prima il tasto, poi il sensore, in quest'ordine:
+
+- **Tasto SMD 6×6:** salda due fili su due piedini che si collegano solo a tasto premuto (trovali col tester). Infila il tasto inclinato, col bordo anteriore sotto il dentino della sponda davanti, poi abbassa il bordo posteriore tra le costoline, col cappuccio nel foro. Il dentino regge la spinta del pistoncino.
+- **QRE1113:** salda i tre fili direttamente al breakout, senza pettine, sul lato -X. Infila il bordo +X sotto il dentino, poi abbassa il lato -X tra le due costoline, con il sensore nella finestra. Ora il PCB sta dietro al tasto e non lo lascia scivolare fuori dal dentino.
+
+Per smontare: solleva il lato -X del QRE con un'unghia, poi il bordo posteriore del tasto.
 
 ### 2. Vassoio nel corpo, da sotto
 
@@ -141,13 +150,13 @@ Sul fianco +X accanto alla SuperMini, con la leva nella feritoia. Si fissa con 2
 
 ![Passo 5](../hardware/img/montaggio/passo_5.png)
 
-Il TP4056 va tra le guide, con la USB-C nel foro del fianco +X. La LiPo nel vano davanti, su un velo di gommapiuma.
+Il TP4056 va tra le guide, sui due rialzi, con la USB-C nel foro del fianco +X: entra a pressione tra le costoline, che lo spingono verso il foro. Col coperchio chiuso lo tengono giù una nervatura sulla USB-C e due pressori sugli angoli del lato piazzole. La LiPo nel vano davanti, su un velo di gommapiuma.
 
 ### 6. Tasto esterno
 
 ![Passo 6](../hardware/img/montaggio/passo_6.png)
 
-Sulla torretta accanto al vassoio, cappuccio verso l'alto e piedini lungo il corpo, con una goccia di colla sotto. Due fili su due piedini che si collegano solo a tasto premuto.
+Sulla torretta accanto al vassoio, cappuccio verso l'alto e piedini lungo il corpo: entra a pressione tra la parete, la sponda sul lato del vassoio e le due colonnine tra i piedini, tutte con una costolina. Dall'alto lo chiude il cappuccio sotto il coperchio. Due fili su due piedini che si collegano solo a tasto premuto.
 
 ### 7. Collegamenti
 

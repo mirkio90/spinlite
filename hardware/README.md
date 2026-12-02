@@ -32,6 +32,7 @@ Ingombro: circa 119 × 38 mm senza le clip, alta circa 10 mm sopra il launcher, 
 | `oled_pcb`, `oled_glass`, `oled_win`, `oled_win_dy` | misure del tuo OLED e posizione dell'area visibile |
 | `rear_len` | distanza tra pistoncino e bordo del launcher lato corda: il retro del corpo va a filo (30 mm, misurato) |
 | `inserts`, `insert_hole`, `insert_depth` | sedi M2 in ottone nelle colonnine: attive, diametro e profondità del foro (3,2 × 4,5 mm) |
+| `crush_i`, `lip_o`, `lip_th`, `lip_gap` | ritenzione dei componenti senza colla: interferenza delle costoline a schiacciamento (0 le toglie) e dentini fissi su QRE1113 e tasto di presenza |
 | `hinge_cap`, `cap_gap` | tacco e appoggio sotto le alette del coperchio che chiudono il perno delle clip, aria attorno al perno |
 | `btn`, `btn_x`, `btn_y` | tasto esterno in parallelo al BOOT |
 | `led_zones`, `led_t` | zone sottili del coperchio sopra i LED di SuperMini e TP4056 |
