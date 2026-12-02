@@ -219,6 +219,32 @@ Appoggia ognuna sul blocco della cerniera, con il dente verso il launcher.
 
 Chiudi con **9 viti M2×6**, che si avvitano nelle sedi in ottone. Tacco e appoggio sotto le alette chiudono il perno delle clip nella sede.
 
+## Versione provvisoria con batteria 18650
+
+Per lavorare in attesa della LiPo 502030 e di un caricatore a corrente bassa. Il TP4056 di serie carica a 1 A: troppo per la 502030 (vedi [corrente di carica](guida.md#corrente-di-carica-del-tp4056)), giusto per una 18650 da 2.000-3.500 mAh, cioè 0,3-0,5C.
+
+![Versione 18650: culla del portapile sopra il coperchio](../hardware/img/piatta_18650.png)
+
+File: `hardware/enclosure/spinlite_flat_18650.scad`. Imposta solo `batteria = "18650"`; tutte le quote restano in `spinlite_flat.scad`.
+
+- **Cosa cambia:** una **culla** per il portapile 18650 (YENLAO, 76 × 21 × 21 mm, aperto sopra), avvitata sopra il coperchio, e un **foro nel coperchio** per i fili. Corpo, vassoio, clip, cappuccio ed elettronica sono quelli della versione LiPo; il vano della LiPo resta vuoto.
+- **Fissaggio:** la culla non ha viti sue. Le 5 viti del coperchio che stanno sotto di lei (le due file davanti e quella sul fianco −X accanto al TP4056) la attraversano, con la testa incassata, e tengono insieme culla, coperchio e corpo. Restano **M2×6**: nel filetto entrano 3,2 mm.
+- **Portapile:** entra dall'alto tra 6 costoline a schiacciamento. Il filo che esce dalla feritoia posteriore corre in un canale sotto il portapile fino al foro davanti, dove scende anche l'altro; poi attraversano il coperchio e arrivano a B+ / B− del TP4056.
+- **LED:** sopra le zone sottili del coperchio il fondo della culla è forato e ai lati c'è una feritoia: la luce di SuperMini e TP4056 esce di lato.
+- **Ingombro:** la culla parte dopo la finestra dell'OLED e il cappuccio, che restano liberi, e arriva alla punta. Il davanti diventa alto circa 34 mm, il retro resta com'è. Con la pila sono circa 45-50 g in più, sopra il launcher.
+- **Stampa:** `part = "pod"`, circa 16 g, sul fondo e senza supporti. Coperchio: quello di `spinlite_flat_18650.scad`, uguale all'altro più il foro.
+
+Montaggio: come la versione LiPo fino al passo 9. Poi:
+
+1. infila i fili del portapile nel foro della culla e del coperchio, il posteriore dentro il canale;
+2. salda i fili a B+ (rosso) e B− (nero) del TP4056, controllando col tester la polarità;
+3. chiudi il coperchio con le 4 viti posteriori, appoggia la culla e avvitala con le altre 5;
+4. premi il portapile tra le costoline e inserisci la pila **rispettando i segni + e −**.
+
+La 18650 deve essere una cella vera, comprata come tale (Samsung, LG, Molicel, Sony/Murata), senza protezione o con: la protezione la fa già il TP4056. Niente celle recuperate da pacchi o sigarette elettroniche se non le hai controllate.
+
+Per tornare alla LiPo: togli la culla, rimonta il coperchio della versione LiPo e richiudi con le 9 viti.
+
 ## Da controllare al primo pezzo stampato
 
 1. **Clip sul launcher.** Nel primo spezzone si sfilavano dalla cerniera. Con il coperchio avvitato non devono uscire né ballare, e devono comunque agganciarsi e sganciarsi dal launcher. Dalle foto le sedi laterali sono all'altezza del pistoncino, come le clip del modello, ma sono cornici sporgenti con una feritoia rettangolare: nei render la loro forma è solo dedotta.

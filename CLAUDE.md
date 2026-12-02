@@ -63,6 +63,8 @@ hardware/           BOM.md (distinta base ufficiale), README.md (montaggio, base
                     enclosure/spinlite_top.scad (scatola avvitata sopra la base QRE: archivio, senza tasto di presenza),
                     enclosure/spinlite_box.scad (scatola laterale: archivio, senza tasto di presenza)
                     enclosure/spinlite_flat.scad (corpo basso agganciato al launcher: VERSIONE ATTUALE, docs/scatola-piatta.md)
+                    enclosure/spinlite_flat_18650.scad (stessa scatola con batteria = "18650": culla del portapile sopra il coperchio, provvisoria)
+                    enclosure/build/{lipo,18650}/[viti/] (STL esportati, nel .gitignore)
                     enclosure/spinlite_views.scad (viste con tutti i componenti e i fili), img/ (render + README con licenze)
                     third_party/fetch_launchlab.py -> third_party/launchlab/ (file LaunchLab CC BY-SA, NEL .gitignore)
                     render/render.py + scene.py (render Blender; launcher ridisegnato dalle foto, corda verso -Y, misure con errore di qualche mm)

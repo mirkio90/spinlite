@@ -26,6 +26,15 @@ Guida completa, con verso di montaggio, montaggio passo per passo e controlli: *
 
 Ingombro: circa 119 × 38 mm senza le clip, alta circa 10 mm sopra il launcher, con o senza OLED.
 
+### Due versioni della batteria
+
+| Versione | File | Batteria | Pezzi in più |
+| --- | --- | --- | --- |
+| LiPo (definitiva) | `enclosure/spinlite_flat.scad` | 502030 nel vano davanti | – |
+| 18650 (provvisoria) | `enclosure/spinlite_flat_18650.scad` | portapile 18650 sopra il coperchio | culla (`"pod"`, circa 16 g); coperchio col foro dei fili |
+
+Il secondo file imposta solo `batteria = "18650"`: tutte le quote sono nel primo. Gli STL esportati vanno in `enclosure/build/lipo/` e `enclosure/build/18650/` (con le sottocartelle `viti/` per la variante senza sedi in ottone, `inserts = false`); la cartella `build/` non è nel repo. Dettagli: [versione provvisoria con 18650](../docs/scatola-piatta.md#versione-provvisoria-con-batteria-18650).
+
 | Parametro | Cosa |
 | --- | --- |
 | `oled` | `true` (default): finestra nel coperchio e cornice per il modulo. Non cambia l'altezza |
@@ -44,6 +53,9 @@ Ingombro: circa 119 × 38 mm senza le clip, alta circa 10 mm sopra il launcher, 
 | `tact_h`, `tact_body` | misure del tasto, usato per presenza e tasto esterno |
 | `sm_*`, `tp_*`, `lipo`, `sf_*` | misure di SuperMini, TP4056, LiPo e interruttore |
 | `coupon_y` | zona tenuta dallo spezzone di prova |
+| `batteria` | `"lipo"` (default) o `"18650"` |
+| `h18`, `h18_slot`, `h18_fit` | portapile 18650: misure, feritoie sotto le estremità, gioco nella culla |
+| `pod_y0`, `pod_wall`, `pod_floor`, `pod_cb`, `pod_wire`, `pod_wire_x`, `pod_hole` | culla del portapile: inizio, pareti, fondo, incasso delle viti, canale e foro dei fili |
 
 Le quote nel blocco "Interfaccia con il launcher" non vanno cambiate senza provare il pezzo.
 

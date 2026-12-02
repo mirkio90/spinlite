@@ -14,11 +14,18 @@
 //   centro  QRE1113 e tasto di presenza nel fondo, clip ai lati
 //   davanti TP4056 di traverso (USB-C sul fianco +X), poi LiPo
 // Montaggio: docs/scatola-piatta.md
+//
+// Due versioni della batteria, stesso corpo, stesso vassoio, stesse clip:
+//   batteria = "lipo"   LiPo 502030 nel vano davanti (versione definitiva)
+//   batteria = "18650"  portapile 18650 in una culla avvitata sopra il coperchio
+//                       (provvisoria: il TP4056 di serie carica a 1 A, giusto per una 18650)
+// spinlite_flat_18650.scad imposta la seconda.
 
-// ---- Cosa generare: "body", "lid", "tray", "clips", "button", "plate" (tutti), "assembly",
+// ---- Cosa generare: "body", "lid", "tray", "clips", "button", "pod" (culla 18650), "plate" (tutti), "assembly",
 //      "prova" (solo la zona centrale, per provare aggancio, sensore e tasto con poco filamento) ----
 // ("mounted_lid", "mounted_clip" e "check_*" servono solo per i controlli)
 part = "plate";
+batteria = "lipo";  // "lipo" | "18650"
 clip_angle = 0;     // per "mounted_clip": rotazione attorno al perno, in gradi
 
 // ---- Interfaccia con il launcher (quote funzionali: non cambiare senza provare) ----
@@ -93,6 +100,19 @@ tp_rail = 0.9;              // rialzo sotto la scheda: porta la USB al centro de
 // LiPo 502030
 lipo = [20, 30, 5];         // x, y, z
 lipo_foam = 0.5;
+// Portapile 18650 YENLAO, aperto sopra, fili che escono dalle feritoie sotto le estremita'
+h18      = [21, 76, 21];    // x, y, z (misure del venditore: controlla le tue)
+h18_slot = [8.3, 3, 1.7];   // feritoie sotto: larghezza, lunghezza, distanza dal bordo (misurate)
+h18_fit  = 0.4;             // gioco totale nella culla
+// Culla del portapile, avvitata sopra il coperchio con le sue viti
+pod_y0    = 21.5;           // inizio della culla: dopo la finestra dell'OLED e il cappuccio
+pod_wall  = 1.6;
+pod_floor = 3.2;            // fondo della culla: ci sta il canale del filo posteriore
+pod_cb    = 2.0;            // incasso delle teste delle viti
+pod_wire  = [2.5, 2.0];     // canale del filo posteriore: larghezza, profondita'
+pod_wire_x = 4;             // posizione del canale, fuori dal foro centrale del portapile
+pod_hole  = [9, 4];         // foro dei fili, nella culla e nel coperchio
+
 // Interruttore SS12F15 (corsa e fori stimati, da misurare)
 sf_plate = [19.5, 6.1]; sf_body = [10.5, 6.1, 5.3]; sf_pins = 1.5;
 sf_lever = [3.0, 2.5, 4.0]; sf_travel = 3.5; sf_pitch = 15; sf_hole = 2.3;
@@ -167,6 +187,13 @@ sf_z   = z_floor + 0.2 + sf_plate[1] / 2;
 sf_slot = [sf_lever[0] + sf_travel + 0.6, sf_lever[1] + 0.6];
 
 oled_y    = oled_y0 + oled_pcb[1] / 2;
+pod       = batteria == "18650";
+pod_iw    = h18[0] + h18_fit; pod_il = h18[1] + h18_fit;
+pod_y1    = pod_y0 + pod_il + 2 * pod_wall;
+h18_y0    = pod_y0 + pod_wall + h18_fit / 2;  // retro del portapile
+z_h18     = z_top + pod_floor;                // fondo del portapile
+pod_posts = [for (p = posts) if (p[1] > pod_y0 + 3) p]; // viti che passano anche dalla culla
+pod_hole_y = h18_y0 + h18[1] - h18_slot[2] - h18_slot[1] / 2; // sotto la feritoia davanti
 z_oled    = z_lid - oled_glass[2] - oled_pcb[2]; // faccia inferiore del PCB dell'OLED
 z_btn     = z_lid - 1.0;                         // faccia inferiore della flangia del cappuccio
 z_btn_tact = z_btn - tact_h - btn_gap;           // base del tasto esterno
@@ -188,6 +215,13 @@ assert(z_qre_pcb >= z_plate, "sensore troppo basso per il fondo");
 assert(sensor_y + qre_pcb[1] / 2 <= button_y - tact_body[1] / 2, "PCB del QRE contro il tasto: misura il tuo");
 assert(sf_z + sf_plate[1] / 2 < z_lid - 0.3, "interruttore troppo alto");
 assert(lipo_y1 + 0.3 < front_y - wall, "LiPo troppo lunga");
+assert(batteria == "lipo" || batteria == "18650", "batteria: lipo o 18650");
+assert(!pod || pod_y1 <= front_y, "portapile troppo lungo per il coperchio");
+assert(!pod || !oled || oled_y + oled_win_dy + oled_win[1] / 2 + 0.5 <= pod_y0, "la culla copre la finestra dell'OLED");
+assert(!pod || !btn || btn_y + btn_d / 2 + 1 <= pod_y0, "la culla copre il cappuccio");
+assert(!pod || screw_len - (pod_floor - pod_cb) - lid_t >= 3, "viti della culla: meno di 3 mm nel filetto");
+assert(!pod || len(pod_posts) >= 4, "culla tenuta da meno di 4 viti");
+assert(!pod || pod_wire_x - pod_wire[0] / 2 > 2.6, "canale del filo sul foro centrale del portapile");
 assert(tp_x0 > -19 + wall, "TP4056 troppo lungo");
 assert(!inserts || insert_hole <= post_d - 2.4, "colonnina troppo sottile attorno alla sede");
 // il componente si infila di sbieco sotto il dentino e ruota attorno allo spigolo opposto:
@@ -524,7 +558,52 @@ module lid() {
         if (btn) translate([btn_x, btn_y, z_lid - 1]) cylinder(d = btn_hole, h = lid_t + 2);
         // zone sottili, scavate dall'interno
         for (a = led_zones) translate([a[0], a[2], z_lid]) cube([a[1] - a[0], a[3] - a[2], lid_t - led_t]);
+        // fili del portapile 18650 verso il TP4056
+        if (pod) pod_hole(z_lid - 1, lid_t + 2);
     }
+}
+
+// ---------------------------------------------------------------------------
+// Culla del portapile 18650 (batteria = "18650"). Si stampa sul fondo, senza supporti.
+// Il fondo segue la pianta del coperchio fino alle colonnine: le viti del coperchio
+// sotto la culla la attraversano (testa incassata) e tengono insieme culla, coperchio
+// e corpo. Il portapile entra dall'alto tra le costoline; il filo dell'estremita'
+// posteriore corre nel canale sotto di lui fino al foro davanti, dove scende anche
+// l'altro filo, poi attraversa il coperchio e arriva al TP4056.
+// Sopra le zone sottili dei LED il fondo e' forato e ai lati c'e' una feritoia.
+// ---------------------------------------------------------------------------
+module pod_hole(z0, h) translate([pod_wire_x + pod_wire[0] / 2 - pod_hole[0], pod_hole_y - pod_hole[1] / 2, z0]) cube([pod_hole[0], pod_hole[1], h]);
+
+module pod() {
+    ix = pod_iw / 2; ox = ix + pod_wall;
+    z0 = z_top; zf = z_h18; zt = zf + h18[2];
+    difference() {
+        union() {
+            intersection() {
+                prism(z0, zf) outline();
+                translate([-30, pod_y0, z0 - 1]) cube([60, front_y - pod_y0 + 1, pod_floor + 2]);
+            }
+            difference() {
+                translate([-ox, pod_y0, z0]) cube([2 * ox, pod_y1 - pod_y0, zt - z0]);
+                translate([-ix, pod_y0 + pod_wall, zf]) cube([pod_iw, pod_il, h18[2] + 1]);
+            }
+        }
+        for (p = pod_posts) translate([p[0], p[1], 0]) {
+            translate([0, 0, z0 - 1]) cylinder(d = m2_clear, h = pod_floor + 2);
+            translate([0, 0, zf - pod_cb]) cylinder(d = 4.2, h = pod_cb + eps);   // testa
+            translate([0, 0, zf - eps]) cylinder(d = 3.2, h = h18[2] + 1);       // cacciavite
+        }
+        for (a = led_zones) {
+            translate([a[0], a[2], z0 - 1]) cube([a[1] - a[0], a[3] - a[2], pod_floor + 2]);
+            translate([-ox - 1, a[2], z0 - 1]) cube([2 * ox + 2, a[3] - a[2], pod_floor + 1]);
+        }
+        translate([pod_wire_x - pod_wire[0] / 2, h18_y0, zf - pod_wire[1]]) cube([pod_wire[0], pod_hole_y - h18_y0, pod_wire[1] + 1]);
+        pod_hole(z0 - 1, pod_floor + 2);
+    }
+    for (s = [-1, 1], y = [h18_y0 + 12, h18_y0 + h18[1] - 12])
+        crush([s * ix, y], [-s, 0], h18_fit / 2, zf, zt);
+    for (s = [0, 1])
+        crush([0, s == 0 ? pod_y0 + pod_wall : pod_y1 - pod_wall], [0, s == 0 ? 1 : -1], h18_fit / 2, zf, zt);
 }
 
 // ---------------------------------------------------------------------------
@@ -610,6 +689,8 @@ module oled_module(shr = 0) translate([0, oled_y, 0]) {
 
 module lipo_pack(shr = 0) color("lightsteelblue") blk([-lipo[0] / 2, lipo_y0 + fit / 2, z_floor + lipo_foam], lipo, shr);
 
+module holder18650(shr = 0) color("#222") blk([-h18[0] / 2, h18_y0, z_h18], h18, shr);
+
 module switch_sf(shr = 0) color("#303030") {
     ix = 19 - wall;
     blk([ix - 0.5, sf_y - sf_plate[0] / 2, sf_z - sf_plate[1] / 2], [0.5, sf_plate[0], sf_plate[1]], shr);
@@ -619,7 +700,8 @@ module switch_sf(shr = 0) color("#303030") {
 }
 
 module components(shr = 0) {
-    qre(shr); tact(shr); supermini(shr); tp4056(shr); lipo_pack(shr); switch_sf(shr);
+    qre(shr); tact(shr); supermini(shr); tp4056(shr); switch_sf(shr);
+    if (pod) holder18650(shr); else lipo_pack(shr);
     if (oled) oled_module(shr);
     if (btn) { btn_tact(shr); button(shr); }
 }
@@ -653,7 +735,10 @@ else if (part == "plate") {
     translate([70, 0, 0]) { clip_for_print(); translate([16, 20, 0]) mirror([1, 0, 0]) clip_for_print(); }
     translate([80, -40, -band_z]) tray();
     if (btn) translate([80, -50, 0]) translate([-btn_x, -btn_y, -z_btn]) button();  // fuori dall'ingombro del coperchio
+    if (pod) translate([-45, 0, -z_top]) pod();
 }
+else if (part == "pod") { if (pod) translate([0, 0, -z_top]) pod(); }
+else if (part == "mounted_pod") { if (pod) pod(); }
 else if (part == "assembly") {
     color("orange") body();
     color("gold") tray();
@@ -661,6 +746,7 @@ else if (part == "assembly") {
     mounted_clip(0, false);
     mounted_clip(0, true);
     color("lightblue", 0.5) lid();
+    if (pod) color("orange") pod();
 }
 else if (part == "mounted_lid") lid();
 else if (part == "mounted_clip") mounted_clip(clip_angle, false);
@@ -669,6 +755,7 @@ else if (part == "check_tact") tact(0.1);
 else if (part == "check_sm") supermini(0.1);
 else if (part == "check_tp") tp4056(0.1);
 else if (part == "check_lipo") lipo_pack(0.1);
+else if (part == "check_h18") holder18650(0.1);
 else if (part == "check_sw") switch_sf(0.1);
 else if (part == "check_oled") oled_module(0.1);
 else if (part == "check_btn") btn_tact(0.1);
