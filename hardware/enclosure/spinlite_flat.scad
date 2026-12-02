@@ -184,6 +184,7 @@ assert(!inserts || insert_hole <= post_d - 2.4, "colonnina troppo sottile attorn
 // lo spigolo superiore deve passare sotto il dentino
 assert(sqrt(pow(qre_pcb[2], 2) + pow(lip_o, 2)) <= qre_pcb[2] + lip_gap, "QRE1113: il dentino non lascia ruotare il PCB");
 assert(sqrt(pow(tact_body[2], 2) + pow(lip_o, 2)) <= tact_body[2] + lip_gap, "tasto: il dentino non lascia ruotare il tasto");
+assert(!oled || sqrt(pow(oled_pcb[2], 2) + pow(lip_o, 2)) <= oled_pcb[2] + lip_gap, "OLED: il dentino non lascia ruotare il PCB");
 assert(!inserts || z_lid - (screw_len - lid_t) - 1.5 > z_floor - floor_t + 0.4, "vite troppo lunga: buca il fondo");
 
 // ---------------------------------------------------------------------------
@@ -227,20 +228,36 @@ module post_positions() for (p = posts) translate([p[0], p[1], 0]) children();
 // sporge verso d (versore in XY) di gap + crush_i, cioe' invade la sede di crush_i.
 // Il componente entra a pressione schiacciandola un poco e resta fermo; si toglie tirando.
 // In cima si assottiglia: fa da invito.
-// Con down = true l'invito e' in basso, per un pezzo che entra da sotto.
-module crush(p, d, gap, z0, z1, down = false) {
+// Con down = true l'invito e' in basso, per un pezzo che entra da sotto; lead e' la sua altezza.
+module crush(p, d, gap, z0, z1, down = false, lead = 0.6) {
     if (crush_i > 0) {
         r = 0.4; sp = gap + crush_i; rt = max(0.05, r - sp);
         translate([p[0] + d[0] * (sp - r), p[1] + d[1] * (sp - r), z0]) {
             if (down) {
-                cylinder(r1 = rt, r2 = r, h = 0.6, $fn = 16);
-                translate([0, 0, 0.6 - eps]) cylinder(r = r, h = z1 - z0 - 0.6 + eps, $fn = 16);
+                cylinder(r1 = rt, r2 = r, h = lead, $fn = 16);
+                translate([0, 0, lead - eps]) cylinder(r = r, h = z1 - z0 - lead + eps, $fn = 16);
             } else {
-                cylinder(r = r, h = z1 - z0 - 0.6 + eps, $fn = 16);
-                translate([0, 0, z1 - z0 - 0.6]) cylinder(r1 = r, r2 = rt, h = 0.6, $fn = 16);
+                cylinder(r = r, h = z1 - z0 - lead + eps, $fn = 16);
+                translate([0, 0, z1 - z0 - lead]) cylinder(r1 = r, r2 = rt, h = lead, $fn = 16);
             }
         }
     }
+}
+
+// Incastro dell'OLED nella cornice del coperchio. Col coperchio montato l'OLED pende verso
+// il basso. Sul lato corto opposto ai pin una linguetta scende dalla cornice e passa sotto
+// il PCB con un dentino; le costoline sui lati lunghi e sul lato dei pin lo spingono verso
+// il dentino. Si monta infilando prima il lato senza pin sopra il dentino, poi si spinge
+// dentro il lato dei pin. La cornice tocca il PCB solo per circa 1 mm (sotto c'e' la guida
+// del tasto esterno), quindi l'invito delle costoline e' corto.
+module oled_lock() {
+    w = oled_pcb[0] + oled_fit; l = oled_pcb[1] + oled_fit;
+    zb = z_lid - oled_ring;
+    for (sx = [-1, 1], dy = [-10, 10]) crush([sx * w / 2, oled_y + dy], [-sx, 0], oled_fit / 2, zb, z_lid, true, 0.3);
+    for (x = [-4, 4]) crush([x, oled_y - l / 2], [0, 1], oled_fit / 2, zb, z_lid, true, 0.3);
+    lz = z_oled - lip_gap;                   // faccia superiore del dentino, sotto il PCB
+    translate([-4, oled_y + l / 2, lz - lip_th]) cube([8, 1.2, zb - lz + lip_th + eps]);
+    translate([-4, oled_y + l / 2 - lip_o, lz - lip_th]) cube([8, lip_o + eps, lip_th]);
 }
 
 // Incastro del vassoio: un collare attorno all'apertura del fondo porta il contatto da 1 mm
@@ -428,6 +445,7 @@ module lid() {
                 translate([-w / 2 - 1.2, -l / 2 - 1.2, 0]) cube([w + 2.4, l + 2.4, oled_ring + eps]);
                 translate([-w / 2, -l / 2, -1]) cube([w, l, oled_ring + 2]);
             }
+            if (oled) oled_lock();
             // bordo di centraggio
             difference() {
                 prism(z_lid - lip_h, z_lid + eps) offset(delta = -wall - clearance) outline();
