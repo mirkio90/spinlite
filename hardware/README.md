@@ -36,6 +36,7 @@ Ingombro: circa 119 × 38 mm senza le clip, alta circa 10 mm sopra il launcher, 
 | `crush_i`, `lip_o`, `lip_th`, `lip_gap` | ritenzione dei componenti senza colla: interferenza delle costoline a schiacciamento (0 le toglie) e dentini fissi su QRE1113 e tasto di presenza |
 | `hinge_cap`, `cap_gap` | tacco e appoggio sotto le alette del coperchio che chiudono il perno delle clip, aria attorno al perno |
 | `btn`, `btn_x`, `btn_y` | tasto esterno in parallelo al BOOT |
+| `bridge_h` | spessore del ponticello del corpo che ferma il tasto di presenza da dietro |
 | `btn_gap` | aria tra la flangia del cappuccio e il tasto esterno a riposo (0,3): se il tasto si preme da solo chiudendo il coperchio, aumentala; se il cappuccio balla troppo, riducila |
 | `led_zones`, `led_t` | zone sottili del coperchio sopra i LED di SuperMini e TP4056 |
 | `tray_gap` | gioco per lato tra vassoio e apertura nel corpo |

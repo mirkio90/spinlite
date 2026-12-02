@@ -123,7 +123,7 @@ Niente colla: i componenti si tengono da soli e si possono togliere. Due sistemi
 
 Prima il tasto, poi il sensore, in quest'ordine:
 
-- **Tasto SMD 6×6:** salda due fili su due piedini che si collegano solo a tasto premuto (trovali col tester). Infila il tasto inclinato, col bordo anteriore sotto il dentino della sponda davanti, poi abbassa il bordo posteriore tra le costoline, col cappuccio nel foro. Il pistoncino spinge il tasto verso l'alto: davanti lo tiene il dentino, dietro una barretta che scende dal coperchio e, a coperchio chiuso, si ferma 0,15 mm sopra il bordo posteriore. A coperchio aperto il tasto resta su solo per le costoline: è normale. Le saldature sui piedini posteriori vanno tenute piccole e i fili fatti uscire di lato, perché la barretta passa subito davanti a quei piedini.
+- **Tasto SMD 6×6:** salda due fili su due piedini che si collegano solo a tasto premuto (trovali col tester). Infila il tasto inclinato, col bordo anteriore sotto il dentino della sponda davanti, poi abbassa il bordo posteriore tra le costoline, col cappuccio nel foro. Il pistoncino spinge il tasto verso l'alto: davanti lo tiene il dentino, dietro un ponticello del corpo, che attraversa l'apertura del vassoio e si ferma 0,15 mm sopra il bordo posteriore. Finché il vassoio è fuori dal corpo il tasto resta su solo per le costoline: è normale. I fili dei piedini posteriori vanno fatti salire dritti o uscire di lato, non piegati verso il QRE: il ponticello passa subito davanti a quei piedini.
 - **QRE1113:** salda i tre fili direttamente al breakout, senza pettine, sul lato -X. Infila il bordo +X sotto il dentino, poi abbassa il lato -X tra le due costoline, con il sensore nella finestra. Ora il PCB sta dietro al tasto e non lo lascia scivolare fuori dal dentino.
 
 Per smontare: solleva il lato -X del QRE con un'unghia, poi il bordo posteriore del tasto.
@@ -132,7 +132,7 @@ Per smontare: solleva il lato -X del QRE con un'unghia, poi il bordo posteriore 
 
 ![Passo 2](../hardware/img/montaggio/passo_2.png)
 
-Il vassoio entra dal fondo del corpo, a pressione: attorno all'apertura c'è un collare con otto costoline, che hanno l'invito in basso. Spingi finché la fascia appoggia al fondo: è la battuta, e la fascia resta fuori. Niente colla; per toglierlo spingilo da dentro. Col dispositivo sul launcher la spinta del pistoncino lo tiene comunque premuto contro il corpo.
+Tasto e QRE vanno montati nel vassoio **prima**: col vassoio nel corpo il ponticello copre il bordo posteriore del tasto e non lo lascia più infilare. Fai passare i fili nell'apertura, verso l'alto, poi spingi il vassoio. Il vassoio entra dal fondo del corpo, a pressione: attorno all'apertura c'è un collare con otto costoline, che hanno l'invito in basso. Spingi finché la fascia appoggia al fondo: è la battuta, e la fascia resta fuori. Niente colla; per toglierlo spingilo da dentro, sulle sponde, non sul ponticello. I fili di QRE e tasto passano sul lato +X della cornice dell'OLED: sul lato -X c'è la torretta del tasto esterno, e sotto l'OLED, sopra il ponticello, resta solo circa 1,5 mm. Col dispositivo sul launcher la spinta del pistoncino lo tiene comunque premuto contro il corpo.
 
 ### 3. SuperMini
 
@@ -171,7 +171,7 @@ Salda i collegamenti come nello schema: tasto di presenza tra GPIO5 e GND, tasto
 Nell'immagine il coperchio è capovolto.
 
 - **OLED:** salda quattro fili direttamente alle piazzole, senza pettine, con i pin verso il retro. Va nella cornice a incastro, con il vetro contro la finestra: infila prima il lato senza pin, col bordo del PCB sopra il dentino della linguetta, poi spingi dentro il lato dei pin tra le costoline. Niente colla; per toglierlo tira fuori il lato dei pin. SDA su GPIO6, SCL su GPIO7, alimentazione a 3V3.
-- **Cappuccio del tasto esterno:** nel suo foro, con la flangia verso l'interno.
+- **Cappuccio del tasto esterno:** nel suo foro, con la flangia verso l'interno. Col coperchio dritto il cappuccio cadrebbe: per chiudere, appoggia il coperchio capovolto sul tavolo con il cappuccio nel foro e abbassaci sopra il corpo capovolto. Tutti i componenti restano nelle loro sedi da soli.
 
 ### 9. Clip
 

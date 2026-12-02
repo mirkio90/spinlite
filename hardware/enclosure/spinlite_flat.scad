@@ -27,7 +27,7 @@ band_z    = 5.65;   // fascia centrale, entra nell'incavo del launcher
 band_x    = 8.9;    // mezza larghezza della fascia
 band_y    = [-1, 19];
 tray_x    = 8.2;    // mezza larghezza della parte del vassoio dentro il corpo
-tray_top  = 8.6;
+tray_top  = 8.45;   // cima delle sponde del vassoio: resta sotto il ponticello che ferma il tasto
 sensor_y  = 5.44;   // centro del QRE1113
 sensor_face_z = 5.19; // faccia del QRE1113
 sensor_win = [4.6, 3.6]; // finestra nel fondo: x, y
@@ -131,6 +131,7 @@ crush_i = 0.15;    // costoline a schiacciamento: quanto invadono la sede (0 = d
 lip_o   = 0.6;     // dentini fissi: sporgenza sopra il bordo del componente
 lip_th  = 0.8;     // spessore del dentino
 lip_gap = 0.15;    // aria tra dentino e faccia superiore del componente
+bridge_h = 1.35;   // spessore del ponticello che ferma il tasto di presenza
 // Giochi e spezzone di prova
 tray_gap  = 0.25;  // per lato, tra vassoio e apertura nel corpo
 coupon_y  = [-6.5, 24.5];
@@ -174,7 +175,10 @@ assert(!oled || z_oled >= z_tact + tact_body[2] + 2.5, "manca lo spazio per i fi
 assert(!oled || oled_y + oled_pocket_l / 2 + 1.2 < sm_y0 - fit / 2, "OLED troppo lungo: la cornice arriva sopra la SuperMini");
 assert(!oled || oled_y - oled_pocket_l / 2 - 1.2 > back_y + wall, "OLED contro la parete posteriore");
 assert(!oled || oled_pocket_l > oled_pcb[1], "cornice dell'OLED piu' corta del PCB");
-assert(z_tact + tact_body[2] + lip_gap + 2.0 <= z_lid - (oled ? oled_ring : 0) - 0.8, "fermo del tasto: non resta posto per i fili sotto l'OLED");
+assert(z_tact + tact_body[2] + lip_gap + bridge_h <= z_lid - (oled ? oled_ring : 0) - 0.8, "ponticello del tasto: non resta posto per i fili sotto l'OLED");
+assert(!btn || z_tact + tact_body[2] + lip_gap + bridge_h <= z_btn_tact - 0.15, "ponticello del tasto contro il tasto esterno");
+assert(tray_top < z_tact + tact_body[2] + lip_gap, "sponde del vassoio contro il ponticello");
+assert(z_qre_pcb + qre_pcb[2] < z_tact + tact_body[2] + lip_gap, "PCB del QRE contro il ponticello");
 assert(!btn || btn_x + btn_flange / 2 <= -oled_pcb[0] / 2 - oled_fit / 2 - 1.2 - 0.2, "cappuccio contro la cornice dell'OLED");
 assert(!btn || z_btn_tact > z_floor, "tasto esterno troppo alto");
 
@@ -283,20 +287,21 @@ module oled_ribs() {
     }
 }
 
-// Fermo del tasto di presenza. Il pistoncino spinge il tasto dal basso: davanti lo tiene il
-// dentino del vassoio, dietro non c'e' posto per un altro dentino (c'e' il PCB del QRE) e
-// le sole costoline non bastano. Col coperchio chiuso una barretta scende dalla cornice
-// dell'OLED e si ferma lip_gap sopra il bordo posteriore del tasto. Alta 2 mm per non
-// flettere; sopra restano circa 0,9 mm per far passare i fili sotto l'OLED.
-// Sta tra il bordo del PCB del QRE e i piedini posteriori del tasto.
-module tact_hold() {
-    y0 = button_y - tact_body[1] / 2 - 0.3;  // sopra il bordo del QRE (piu' in basso)
-    y1 = button_y - tact_body[1] / 2 + 0.35; // prima dei piedini posteriori
+// Ponticello che ferma il tasto di presenza. Il pistoncino spinge il tasto dal basso:
+// davanti lo tiene il dentino del vassoio, dietro non c'e' posto per un altro dentino
+// (c'e' il PCB del QRE). Il ponticello attraversa l'apertura del vassoio, nel corpo, e si
+// ferma lip_gap sopra il bordo posteriore del tasto e sopra il PCB del QRE. Tasto e QRE
+// si montano nel vassoio fuori dal corpo; il vassoio sale da sotto e il tasto arriva
+// sotto il ponticello. (Nel coperchio non si puo': sotto l'OLED bloccherebbe l'OLED.)
+// Stretto in Y tra il dentino del QRE e i piedini posteriori del tasto; basso abbastanza
+// da passare sotto il tasto esterno. Le estremita' scendono fino al fondo, oltre il collare.
+module tact_bridge() {
+    y0 = sensor_y + 3 + 0.15;                // dopo la battuta col dentino del QRE (lato +X)
+    y1 = button_y - tact_body[1] / 2 + 0.35; // prima dei piedini posteriori del tasto
     zb = z_tact + tact_body[2] + lip_gap;    // faccia inferiore, sopra il tasto
-    zc = tray_top + 0.1;                     // piedi delle colonnine, sopra le sponde del vassoio
-    xc = oled_pcb[0] / 2 + oled_fit / 2;     // faccia interna delle pareti della cornice
-    for (s = [-1, 1]) translate([s > 0 ? xc - eps : -xc - 1.2 + eps, y0, zc]) cube([1.2, y1 - y0, z_lid - zc + eps]);
-    translate([-xc, y0, zb]) cube([2 * xc, y1 - y0, 2.0]);
+    ox = tray_x + tray_gap;                  // faccia interna del collare
+    translate([-ox - 1, y0, zb]) cube([2 * ox + 2, y1 - y0, bridge_h]);
+    for (s = [-1, 1]) translate([s > 0 ? ox : -ox - 1, y0, z_floor - eps]) cube([1, y1 - y0, zb - z_floor + eps]);
 }
 
 // Incastro del vassoio: un collare attorno all'apertura del fondo porta il contatto da 1 mm
@@ -442,6 +447,7 @@ module body() {
     }
     // dopo i tagli: le costoline sporgono dentro l'apertura del vassoio
     tray_lock();
+    tact_bridge();
 }
 
 // ---------------------------------------------------------------------------
@@ -489,7 +495,6 @@ module lid() {
             }
             if (oled) oled_lock();
             if (oled) oled_ribs();
-            tact_hold();
             // bordo di centraggio
             difference() {
                 prism(z_lid - lip_h, z_lid + eps) offset(delta = -wall - clearance) outline();
