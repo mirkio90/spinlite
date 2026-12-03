@@ -197,7 +197,14 @@ int32_t RpmDetector::swingMedian() const {
 int32_t RpmDetector::hysteresis() const {
   int32_t h = noise_;
   const int32_t s = swingMedian() * cfg_.swingPercent / 100;
-  return s > h ? s : h;
+  if (s > h) h = s;
+  // Pavimento: meta' di minMark. Un segno vero (>= minMark) supera comunque
+  // l'isteresi, mentre le increspature nel tratto nero del disco (20-50
+  // conteggi sul launcher vero) e i cali della radio non diventano fronti.
+  // Senza, dopo un lungo fermo l'isteresi scende a pochi conteggi e quelle
+  // increspature danno "giri" da 1-3 ms in mezzo al lancio.
+  const int32_t floor = int32_t(cfg_.minMark) * unit_ / 2;
+  return floor > h ? floor : h;
 }
 
 void RpmDetector::updateNoise() {

@@ -88,7 +88,7 @@ Fatto e verificato:
 - rilevatore sui segnali simulati: errore sotto lo 0,1% da 1.500 a 30.000 RPM, niente falsi lanci, riavvolgimento ignorato (dettagli nella storia git);
 - pacchetti letti correttamente anche dal parser indipendente di MarkChan0225.
 
-**Nulla è stato ancora provato su hardware vero.** Toolchain locale: PlatformIO in `%USERPROFILE%\.spinlite-pio\Scripts\pio.exe` (non nel PATH); g++ e make assenti, i test C++ girano solo in CI.
+**Nulla è stato ancora provato su hardware vero.** Toolchain locale: PlatformIO in `%USERPROFILE%\.spinlite-pio\Scripts\pio.exe` (non nel PATH); test C++ in WSL (Ubuntu-24.04, g++ e make installati il 03/12/2026): `wsl -d Ubuntu-24.04 -e sh -c "cd /mnt/c/Users/Admin/Desktop/Sources/spinlite && make -C test"`.
 
 ## Prossimi passi, in ordine
 

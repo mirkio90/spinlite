@@ -163,8 +163,12 @@ export function analyze(cap, cfg = {}) {
   const amps = e.map((x) => x.amplitude);
   const ampMed = median(amps);
   const weak = minMark ? amps.filter((a) => a < minMark).length : 0;
+  // Intervalli solo tra segni sopra minmark: le increspature (firmware vecchi,
+  // isteresi bassa dopo un lungo fermo) darebbero "giri" da 1-3 ms.
+  const strong = minMark ? e.filter((x) => x.amplitude >= minMark) : e;
+  const timed = strong.length >= 3 ? strong : e;
   const dts = [];
-  for (let i = 1; i < e.length; i++) dts.push((e[i].index - e[i - 1].index) * usPerSample);
+  for (let i = 1; i < timed.length; i++) dts.push((timed[i].index - timed[i - 1].index) * usPerSample);
   const rpms = dts.map((d) => rpmFromInterval(d, marks)).filter((r) => r > 0);
   const tooFast = rpms.filter((r) => r > maxRpm).length;
   const sortedRpm = [...rpms].sort((a, b) => a - b);

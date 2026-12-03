@@ -9,7 +9,7 @@ TESTS := $(BIN)/test_detector $(BIN)/test_protocol $(BIN)/test_oled $(BIN)/test_
 all: $(TESTS)
 	@for t in $(TESTS); do echo "== $$t"; ./$$t -q || exit 1; done
 
-$(BIN)/test_detector: test_detector.cpp signal_sim.h $(FW)/rpm_detector.cpp $(FW)/rpm_detector.h
+$(BIN)/test_detector: test_detector.cpp signal_sim.h data/cattura_20261203.txt $(FW)/rpm_detector.cpp $(FW)/rpm_detector.h
 	@mkdir -p $(BIN)
 	$(CXX) $(CXXFLAGS) -o $@ test_detector.cpp $(FW)/rpm_detector.cpp
 

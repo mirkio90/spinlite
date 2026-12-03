@@ -318,6 +318,57 @@ static void qreIdleNoLaunch() {
   CHECK(rb.results.empty(), "nessun lancio atteso, trovati %zu", rb.results.size());
 }
 
+// Cattura vera dal launcher (03/12/2026, pagina di diagnosi BLE): disco meta'
+// bianco e meta' nero, segni veri di 450-710 conteggi, ma nel tratto nero il
+// segnale ha increspature di 20-50 conteggi. All'inizio, dopo minuti da fermo,
+// l'isteresi adattiva era di soli 8 conteggi e quelle increspature diventavano
+// fronti (ampiezza 11-25) con periodi da 1,7-3 ms: "giri" a 20.000-35.000 RPM.
+// Prima del 7076 giusto il firmware aveva registrato lanci da 24.395 e 24.384.
+static void realCapture() {
+  std::FILE *f = std::fopen("data/cattura_20261203.txt", "r");
+  CHECK(f, "data/cattura_20261203.txt non trovato (lanciare da test/)");
+  if (!f) return;
+  std::vector<int32_t> v;
+  char line[512];
+  while (std::fgets(line, sizeof line, f)) {
+    if (line[0] == '#') continue;
+    char *p = line, *end = nullptr;
+    for (long x = std::strtol(p, &end, 10); end != p; x = std::strtol(p, &end, 10)) {
+      v.push_back(int32_t(x));
+      p = end;
+    }
+  }
+  std::fclose(f);
+  CHECK(v.size() == 20000, "campioni letti %zu", v.size());
+  if (v.empty()) return;
+
+  DetectorConfig cfg = qreConfig();
+  cfg.tickNs = 99199; // frequenza misurata dal dispositivo
+  RpmDetector d;
+  d.configure(cfg);
+  // 5 s fermo prima della cattura: il rilevatore si assesta come sul dispositivo
+  for (int i = 0; i < 50000; ++i) d.feed(v.front());
+  std::vector<LaunchResult> res;
+  unsigned weak = 0, fast = 0;
+  for (int32_t x : v) {
+    const uint32_t ev = d.feed(x);
+    if (ev & RpmDetector::EV_EDGE) {
+      const EdgeInfo &e = d.lastEdge();
+      // ampiezza 0 = primo fronte dopo l'avvio (nessun minimo prima): senza periodo, innocuo
+      if (e.amplitude && e.amplitude < cfg.minMark) ++weak;
+      if (e.valid && e.revPeriodNs && e.revPeriodNs < 7000000u) ++fast; // sopra ~8.600 RPM
+    }
+    if (ev & RpmDetector::EV_RESULT) res.push_back(d.result());
+  }
+  std::printf("%-34s lanci=%zu", "cattura vera 03/12 (7076 RPM)", res.size());
+  if (!res.empty()) std::printf("  rpm=%u  giro=%u  giri=%u", res[0].rpm, res[0].singleRpm, res[0].revolutions);
+  std::printf("  fronti deboli=%u  periodi impossibili=%u\n", weak, fast);
+  CHECK(res.size() == 1, "atteso 1 lancio, trovati %zu", res.size());
+  if (res.size() == 1) CHECK(res[0].rpm >= 6900 && res[0].rpm <= 7250, "rpm %u (atteso circa 7076)", res[0].rpm);
+  CHECK(weak == 0, "%u fronti sotto minmark (increspature contate come segni)", weak);
+  CHECK(fast == 0, "%u periodi validi sotto 7 ms (il giro piu' veloce vero e' 8 ms)", fast);
+}
+
 int main() {
   std::printf("Rilevatore - segnali simulati\n");
   cleanLaunch();
@@ -338,6 +389,7 @@ int main() {
   sensorFault();
   qreLaunches();
   qreIdleNoLaunch();
+  realCapture();
   std::printf(failures ? "\n%d controlli FALLITI\n" : "\nTutti i controlli superati\n", failures);
   return failures ? 1 : 0;
 }
