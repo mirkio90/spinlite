@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpinLite - Diagnosi</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:1100px}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .kv div{border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+  .kv b{display:block;font-size:1.15rem}
+  .kv span{color:var(--mut);font-size:.8rem}
+  #wave{height:260px} #rpm{height:180px}
+  .notes li{margin:4px 0} .notes .ok::marker{content:"✔ "} .notes .warn::marker{content:"⚠ "} .notes .ko::marker{content:"✖ "}
+  .notes .warn{color:#b8860b}
+  #term{height:220px;max-height:none;background:var(--bg);padding:8px;border-radius:8px}
+  input[type=text]{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);flex:1;min-width:160px}
+  select,input[type=range]{font:inherit}
+  progress{width:160px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>SpinLite · diagnosi</h1>
+  <nav><a href="./">Dashboard</a><a href="flasher/">Installa il firmware</a></nav>
+</header>
+<p class="note">Stato in diretta, segnale del sensore e console via Bluetooth, senza cavo. Serve il firmware con la diagnosi (dalla versione con <code>debug_ble</code>). Durante la misura il dispositivo non trasmette: i dati arrivano subito dopo.</p>
+
+<div id="nosupport" class="card warn" hidden>
+  <b>Questo browser non supporta Web Bluetooth.</b> Usa Chrome o Edge su computer o Android.
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="connect" class="primary">Collega</button>
+    <span id="state" class="note">Non collegato</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Stato in diretta</h2>
+  <div class="kv" id="live"><div><span>in attesa</span><b>-</b></div></div>
+  <p class="note" id="cfg"></p>
+</div>
+
+<div class="card">
+  <h2>Ultima rotazione</h2>
+  <div class="row">
+    <select id="caps"><option>nessuna cattura</option></select>
+    <progress id="prog" max="1" value="0" hidden></progress>
+    <span id="capinfo" class="note">Fai girare l'albero o fai un lancio: la cattura parte al primo segno dopo un momento di fermo e dura 2 s.</span>
+  </div>
+  <ul class="notes" id="notes"></ul>
+  <div class="row">
+    <label>Finestra <select id="zoom">
+      <option value="20000">2 s</option><option value="10000">1 s</option><option value="5000">0,5 s</option>
+      <option value="2000">0,2 s</option><option value="1000">0,1 s</option><option value="400">40 ms</option>
+    </select></label>
+    <input type="range" id="pan" min="0" max="1000" value="0" style="flex:1">
+    <span class="legend note"><i style="background:var(--ok)"></i>fronte valido<i style="background:var(--ko)"></i>scartato<i style="background:var(--acc);opacity:.25;border-radius:2px"></i>MISURA</span>
+  </div>
+  <canvas id="wave"></canvas>
+  <h2 style="margin-top:12px">RPM tra un segno e il successivo (con marks attuale)</h2>
+  <canvas id="rpm"></canvas>
+  <div class="row" style="margin-top:8px">
+    <button id="json" disabled>Scarica cattura (JSON)</button>
+    <button id="csv" disabled>Scarica CSV</button>
+    <span class="note">Il JSON contiene tutto: mandalo a chi ti aiuta con la taratura.</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Console</h2>
+  <pre id="term"></pre>
+  <div class="row" style="margin-top:8px">
+    <input type="text" id="cmd" placeholder="comando, es. stato · set marks 2 · salva" disabled>
+    <button id="send" disabled>Invia</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="q" data-c="stato" disabled>stato</button>
+    <button class="q" data-c="presenza" disabled>presenza</button>
+    <button class="q" data-c="storico" disabled>storico</button>
+    <button class="q" data-c="aiuto" disabled>aiuto</button>
+    <button class="q" data-c="salva" disabled>salva soglie</button>
+  </div>
+</div>
+<p class="note">SpinLite non è affiliato a Takara Tomy o Hasbro.</p>
+</main>
+<script type="module" src="debug.js"></script>
+</body>
+</html>

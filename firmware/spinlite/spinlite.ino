@@ -5,6 +5,7 @@
 // Questo file contiene solo il collegamento tra i moduli:
 //   adc_sampler  acquisizione e rilevatore (task ad alta priorita')
 //   ble_bbp      servizio Bluetooth LE
+//   debug_ble    diagnosi via Bluetooth (pagina docs/debug.html)
 //   settings     soglie e storico in flash
 //   console      comandi da seriale
 //   oled_ui      display opzionale
@@ -17,6 +18,7 @@
 #include "ble_bbp.h"
 #include "config.h"
 #include "console.h"
+#include "debug_ble.h"
 #include "oled_ui.h"
 #include "presence.h"
 #include "rpm_detector.h"
@@ -202,12 +204,12 @@ void saveUpdate(uint32_t now, Phase phase) {
 
 void handleResult(const LaunchResult &r, uint32_t now) {
   if (!presence.consumeLaunch()) {
-    Serial.printf("SCARTATO,%u,trottola non inserita\n", r.rpm);
+    console::out().printf("SCARTATO,%u,trottola non inserita\n", r.rpm);
     return;
   }
   bbp::add(history, r.rpm, r.curveUs, r.curveCount);
   historyDirty = true;
-  Serial.printf("LANCIO,%u,%u,%u,%u,%lu,%u,%s\n", r.rpm, r.sustainedRpm, r.singleRpm, r.revolutions,
+  console::out().printf("LANCIO,%u,%u,%u,%u,%lu,%u,%s\n", r.rpm, r.sustainedRpm, r.singleRpm, r.revolutions,
                 (unsigned long)r.durationMs, r.weakestMark, endName(r.end));
   ble::notifyLaunch();
   resultBlinkActive = true;
@@ -254,6 +256,11 @@ void setup() {
   provider.status = provideStatus;
   provider.dump = provideDump;
   provider.clear = clearHistory;
+  provider.extraServices = debugble::createService;
+  debugble::Hooks dbg;
+  dbg.presence = &presence;
+  dbg.config = &config;
+  debugble::begin(dbg);
   if (!ble::begin(SPINLITE_BLE_NAME, BLE_TX_POWER_DBM, provider)) Serial.println("ERRORE: BLE non avviato");
 
   console::Hooks hooks;
@@ -280,6 +287,7 @@ void loop() {
     ble::notifyStatus();
   }
   ble::loop();
+  debugble::loop(s.phase == Phase::Measuring);
 
   console::loop();
   buttonUpdate(now);

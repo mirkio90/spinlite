@@ -4,6 +4,8 @@
 // set <parametro> <valore>, salva, default, test [rpm] [s], presenza [on|off].
 // Solo per Arduino.
 #pragma once
+#include <Print.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "bbp_protocol.h"
@@ -26,6 +28,18 @@ void begin(const Hooks &hooks);
 // Da chiamare a ogni giro di loop(): legge i caratteri disponibili, esegue le
 // righe complete e alimenta "raw" e "fronti". Non aspetta mai.
 void loop();
+
+// Uscita della console (seriale + specchio per il Bluetooth). Da usare anche per
+// le righe LANCIO/SCARTATO, cosi' arrivano alla pagina di diagnosi.
+Print &out();
+
+// Riga di comando arrivata dal Bluetooth. Thread-safe: la esegue loop().
+void inject(const char *text, size_t len);
+
+// Specchio dell'uscita per debug_ble: attivo solo con un client iscritto.
+void setMirror(bool on);
+// Preleva fino a max byte dallo specchio. Solo dal task del loop.
+size_t takeMirror(uint8_t *dst, size_t max);
 
 } // namespace console
 } // namespace spinlite

@@ -125,6 +125,8 @@ bool begin(const char *name, int8_t txPowerDbm, const Provider &p) {
   f001->setCallbacks(cb);
   chrNotify->setCallbacks(cb);
 
+  if (provider.extraServices) provider.extraServices(server);
+
   if (!server->start()) return false;
 
   // Advertising: flags + UUID completo del service; il nome nello scan response.

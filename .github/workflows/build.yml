@@ -16,6 +16,7 @@ jobs:
       - run: make -C test
       # parser della dashboard web
       - run: node docs/protocol.test.mjs
+      - run: node docs/debugproto.test.mjs
 
   # Compilazione con PlatformIO + immagini unite (artifact "firmware")
   firmware:

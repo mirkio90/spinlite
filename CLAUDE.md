@@ -54,10 +54,13 @@ firmware/spinlite/
   settings.*        soglie (blob con CRC) e storico in NVS   (parte portabile testata)
   battery.*         percentuale LiPo stimata                 (testato)
   presence.*        presenza trottola (tasto, GPIO5)         (testato su PC)
-  console.*         comandi seriali
+  console.*         comandi seriali (uscita "tee" anche verso il BLE di debug, righe in arrivo dal BLE)
+  debug_ble.*       service BLE di diagnosi (5350d000-...), creato DOPO quello Battle Pass: stato 250 ms,
+                    console, cattura di 2 s di segnale + fronti (adc_sampler) spedita fuori da MISURA
   spinlite.ino      collegamento dei moduli, LED, pulsante, OLED, salvataggi
 test/               make -C test (g++ C++17, ASan/UBSan, -Werror): detector, protocol, oled, settings, presence
 docs/               GitHub Pages: dashboard Web Bluetooth (protocol.js + node docs/protocol.test.mjs),
+                    debug.html + debug.js + debugproto.js (diagnosi BLE, node docs/debugproto.test.mjs),
                     flasher/ (esp-web-tools), guida.md, img/cablaggio.svg
 hardware/           BOM.md (distinta base ufficiale), README.md (montaggio, base LaunchLab linkata),
                     enclosure/spinlite_top.scad (scatola avvitata sopra la base QRE: archivio, senza tasto di presenza),

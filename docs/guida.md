@@ -108,6 +108,8 @@ Per provare scheda, firmware e app **prima di avere il sensore**: [prova senza s
 
 Collegati a 115200 baud (`pio device monitor`, o un qualsiasi terminale seriale).
 
+**Senza cavo:** la pagina [diagnosi](https://mirkio90.github.io/spinlite/debug.html) (Chrome o Edge, computer o Android) si collega via Bluetooth e mostra lo stato in diretta, il **segnale del sensore** di ogni rotazione (2 s, con i fronti validi e scartati), una diagnosi automatica e la stessa console di questa sezione. È il modo più comodo per tarare sul launcher, a batteria. Durante la misura il dispositivo non trasmette: i dati arrivano subito dopo. Il pulsante "Scarica cattura" salva tutto in un file JSON.
+
 | Comando | Cosa fa |
 | --- | --- |
 | `aiuto` | elenco dei comandi |

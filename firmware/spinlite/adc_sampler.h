@@ -65,5 +65,50 @@ int batteryMv();
 void setEdgeTrace(bool on);
 bool popEdge(EdgeInfo &out);
 
+// ---------------------------------------------------------------------------
+// Cattura per la diagnosi via Bluetooth (debug_ble).
+// Con la cattura attiva il task tiene in RAM gli ultimi campioni. Al primo fronte
+// dopo almeno CaptureInfo::QUIET campioni senza fronti (o all'ingresso in MISURA)
+// congela 0,3 s prima e 1,7 s dopo, con i fronti e i cambi di fase. Il task
+// scrive solo in RAM: chi legge spedisce dopo, fuori da MISURA, poi rilascia.
+// ---------------------------------------------------------------------------
+struct CaptureEdge {
+  uint16_t index = 0;     // campione della cattura
+  uint16_t amplitude = 0; // conteggi ADC
+  uint32_t periodUs = 0;  // periodo del giro chiuso da questo fronte, 0 se nessuno
+  bool valid = false;
+};
+
+struct CapturePhase {
+  uint16_t index = 0;
+  Phase phase = Phase::Settling;
+};
+
+struct CaptureInfo {
+  static constexpr unsigned SAMPLES = 20000; // 2 s a 10 kHz
+  static constexpr unsigned PRE = 3000;      // 0,3 s prima del fronte che fa partire la cattura
+  static constexpr unsigned QUIET = 3000;    // 0,3 s senza fronti prima di un nuovo inizio
+  static constexpr unsigned EDGES = 1024;
+  static constexpr unsigned PHASES = 8;
+  uint8_t id = 0;
+  uint32_t tickNs = 0;
+  uint16_t nEdges = 0, lostEdges = 0;
+  uint8_t nPhases = 0;
+  uint16_t level = 0, hysteresis = 0, swing = 0, noise = 0; // al momento dell'inizio
+  uint16_t resultRpm = 0;  // lancio finito durante la cattura, 0 se nessuno
+  CaptureEdge edges[EDGES];
+  CapturePhase phases[PHASES];
+};
+
+void setCapture(bool on);
+// true dal fronte iniziale alla fine della registrazione.
+bool capturing();
+// Cattura completa da spedire, nullptr se non c'e'.
+const CaptureInfo *captureReady();
+// Campione i (0..SAMPLES-1, in ordine di tempo): somma di ADC_SENSOR_PER_OUTPUT letture.
+uint16_t captureSample(unsigned i);
+// Spedita: la cattura riparte.
+void captureRelease();
+
 } // namespace sampler
 } // namespace spinlite

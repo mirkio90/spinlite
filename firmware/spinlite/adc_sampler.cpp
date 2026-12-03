@@ -64,6 +64,21 @@ volatile bool s_trace = false;
 
 RpmDetector s_detector; // usato solo dal task
 
+// Cattura per la diagnosi. Lo stato cambia sotto s_mux; il task lo legge a ogni
+// campione senza lock (un byte). Buffer e CaptureInfo: li scrive il task in
+// CAP_ARMED/CAP_POST, li legge il loop solo in CAP_DONE.
+enum CapState : uint8_t { CAP_OFF, CAP_ARMED, CAP_POST, CAP_DONE };
+constexpr unsigned CAP_N = CaptureInfo::SAMPLES;
+volatile uint8_t s_capState = CAP_OFF;
+uint16_t s_capBuf[CAP_N];
+CaptureInfo s_cap;
+uint32_t s_capPos = 0;     // prossima scrittura nel buffer circolare
+uint32_t s_capStart = 0;   // a cattura finita: posizione del campione piu' vecchio
+uint32_t s_capRemain = 0;  // campioni ancora da scrivere dopo l'inizio
+uint32_t s_sinceEdge = 0;  // campioni dall'ultimo fronte (fino a QUIET)
+uint64_t s_capTrigIdx = 0; // indice del rilevatore al campione d'inizio
+uint8_t s_capId = 0;
+
 // ISR: un frame completo e' pronto. Segno anche l'istante: la misura di
 // frequenza usa questi, non il momento in cui il task si sveglia.
 bool IRAM_ATTR onConvDone(adc_continuous_handle_t, const adc_continuous_evt_data_t *, void *) {
@@ -118,6 +133,95 @@ void publishBattery(uint32_t sum, uint32_t count) {
   taskEXIT_CRITICAL(&s_mux);
 }
 
+// Sotto s_mux: passa da `from` a `to` solo se lo stato e' ancora `from`.
+bool capMove(uint8_t from, uint8_t to) {
+  bool ok = false;
+  taskENTER_CRITICAL(&s_mux);
+  if (s_capState == from) {
+    s_capState = to;
+    ok = true;
+  }
+  taskEXIT_CRITICAL(&s_mux);
+  return ok;
+}
+
+void capAddPhase(unsigned idx) {
+  CaptureInfo &c = s_cap;
+  if (c.nPhases >= CaptureInfo::PHASES) return;
+  c.phases[c.nPhases].index = (uint16_t)idx;
+  c.phases[c.nPhases].phase = s_detector.phase();
+  ++c.nPhases;
+}
+
+void capAddEdge() {
+  CaptureInfo &c = s_cap;
+  if (c.nEdges >= CaptureInfo::EDGES) {
+    if (c.lostEdges < 0xFFFF) ++c.lostEdges;
+    return;
+  }
+  const EdgeInfo &e = s_detector.lastEdge();
+  int64_t idx = (int64_t)CaptureInfo::PRE + (int64_t)(e.timeNs / c.tickNs) - (int64_t)s_capTrigIdx;
+  if (idx < 0) idx = 0;
+  if (idx > (int64_t)CAP_N - 1) idx = CAP_N - 1;
+  CaptureEdge &d = c.edges[c.nEdges++];
+  d.index = (uint16_t)idx;
+  d.amplitude = e.amplitude;
+  d.periodUs = e.revPeriodNs / 1000u;
+  d.valid = e.valid;
+}
+
+// Un campione del rilevatore (gia' passato a feed) con i suoi eventi.
+void captureFeed(int32_t v, uint8_t ev) {
+  const uint8_t st = s_capState;
+  if (st != CAP_ARMED && st != CAP_POST) return;
+  s_capBuf[s_capPos] = (uint16_t)v;
+  if (++s_capPos >= CAP_N) s_capPos = 0;
+  const bool edge = (ev & RpmDetector::EV_EDGE) != 0;
+
+  if (st == CAP_ARMED) {
+    const bool start = (edge && s_sinceEdge >= CaptureInfo::QUIET) ||
+                       ((ev & RpmDetector::EV_PHASE) && s_detector.phase() == Phase::Measuring);
+    if (edge)
+      s_sinceEdge = 0;
+    else if (s_sinceEdge < CaptureInfo::QUIET)
+      ++s_sinceEdge;
+    if (!start) return;
+    CaptureInfo &c = s_cap;
+    c.id = ++s_capId;
+    c.tickNs = s_detector.config().tickNs;
+    c.nEdges = 0;
+    c.lostEdges = 0;
+    c.nPhases = 0;
+    c.level = s_detector.levelCounts();
+    c.hysteresis = s_detector.hysteresisCounts();
+    c.swing = s_detector.swingCounts();
+    c.noise = s_detector.noiseCounts();
+    c.resultRpm = 0;
+    s_capTrigIdx = s_detector.nowNs() / c.tickNs;
+    s_capRemain = CAP_N - 1 - CaptureInfo::PRE;
+    capAddPhase(CaptureInfo::PRE);
+    if (edge) capAddEdge();
+    capMove(CAP_ARMED, CAP_POST);
+    return;
+  }
+
+  // CAP_POST
+  --s_capRemain;
+  const unsigned idx = CAP_N - 1 - s_capRemain;
+  if (edge) capAddEdge();
+  if (ev & RpmDetector::EV_PHASE) capAddPhase(idx);
+  if (ev & RpmDetector::EV_RESULT) s_cap.resultRpm = s_detector.result().rpm;
+  if (s_capRemain == 0) {
+    s_capStart = s_capPos;
+    capMove(CAP_POST, CAP_DONE);
+  }
+}
+
+// Il rilevatore e' ripartito (nuove soglie, dati persi): la cattura in corso non vale.
+void captureAbort() {
+  if (capMove(CAP_POST, CAP_ARMED)) s_sinceEdge = 0;
+}
+
 void handleEvents(uint8_t ev) {
   if (ev & RpmDetector::EV_RESULT) {
     LaunchResult r = s_detector.result();
@@ -164,6 +268,7 @@ void sensorTask(void *) {
       pending.scale = cur.scale;
       pending.smooth = cur.smooth;
       applyConfig(pending);
+      captureAbort();
       sum = 0;
       sumN = 0;
     }
@@ -179,6 +284,7 @@ void sensorTask(void *) {
       if (ovf != seenOvf || err == ESP_ERR_INVALID_STATE) {
         seenOvf = ovf;
         s_detector.dataLoss();
+        captureAbort();
         sum = 0;
         sumN = 0;
         if (calibrating) calStarted = false;
@@ -192,10 +298,12 @@ void sensorTask(void *) {
         if (ch == (uint32_t)s_chSensor) {
           sum += (int32_t)val;
           if (++sumN >= ADC_SENSOR_PER_OUTPUT) {
-            uint8_t ev = s_detector.feed(sum);
+            const int32_t v = sum;
+            uint8_t ev = s_detector.feed(v);
             sum = 0;
             sumN = 0;
             if (ev) handleEvents(ev);
+            captureFeed(v, ev);
             if (++sinceStatus >= STATUS_EVERY) {
               sinceStatus = 0;
               publishStatus();
@@ -236,6 +344,7 @@ void sensorTask(void *) {
               DetectorConfig cfg = s_detector.config();
               cfg.tickNs = (uint32_t)tick;
               applyConfig(cfg);
+              captureAbort();
               sum = 0;
               sumN = 0;
               taskENTER_CRITICAL(&s_mux);
@@ -404,6 +513,32 @@ void setEdgeTrace(bool on) {
 bool popEdge(EdgeInfo &out) {
   if (!s_edgeQ) return false;
   return xQueueReceive(s_edgeQ, &out, 0) == pdTRUE;
+}
+
+void setCapture(bool on) {
+  taskENTER_CRITICAL(&s_mux);
+  if (on && s_capState == CAP_OFF) {
+    s_sinceEdge = CaptureInfo::QUIET; // gia' fermo: il primo fronte fa partire la cattura
+    s_capState = CAP_ARMED;
+  } else if (!on) {
+    s_capState = CAP_OFF;
+  }
+  taskEXIT_CRITICAL(&s_mux);
+}
+
+bool capturing() { return s_capState == CAP_POST; }
+
+const CaptureInfo *captureReady() { return s_capState == CAP_DONE ? &s_cap : nullptr; }
+
+uint16_t captureSample(unsigned i) { return s_capBuf[(s_capStart + i) % CAP_N]; }
+
+void captureRelease() {
+  taskENTER_CRITICAL(&s_mux);
+  if (s_capState == CAP_DONE) {
+    s_sinceEdge = 0; // serve di nuovo un tratto di quiete
+    s_capState = CAP_ARMED;
+  }
+  taskEXIT_CRITICAL(&s_mux);
 }
 
 } // namespace sampler

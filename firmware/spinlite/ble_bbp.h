@@ -21,6 +21,9 @@ struct Provider {
   void (*status)(uint8_t out[bbp::PACKET]) = nullptr;            // A0
   void (*dump)(uint8_t out[bbp::DUMP_PAGES][bbp::PACKET]) = nullptr; // B0..B7, 70..73
   void (*clear)() = nullptr;                                     // comando 0x75
+  // Servizi in piu' (debug_ble), creati DOPO quello del Battle Pass, cosi' i suoi
+  // handle non cambiano. Riceve il NimBLEServer*.
+  void (*extraServices)(void *server) = nullptr;
 };
 
 bool begin(const char *name, int8_t txPowerDbm, const Provider &p);
