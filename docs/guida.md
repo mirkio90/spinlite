@@ -77,7 +77,7 @@ Attraverso la finestrella della porta il sensore vede un **anello bianco/nero in
 
 ## 4. Installazione del firmware
 
-Ci sono quattro versioni: sensore **QRE1113** (quello della scatola piatta) o **TCRT5000**, ciascuno con o senza OLED. Cambia solo la soglia di partenza `minmark`: 80 per il QRE1113, come il profilo di LaunchLab, e 150 per il TCRT5000. Se cambi sensore e ricarichi il firmware, le soglie salvate per l'altro sensore vengono ignorate.
+Ci sono quattro versioni: sensore **QRE1113** (quello della scatola piatta) o **TCRT5000**, ciascuno con o senza OLED. Cambia solo la soglia di partenza `minmark`: 200 per il QRE1113 (LaunchLab usa 80, ma sul nostro prototipo la radio Bluetooth fa cali fino a 90 conteggi a disco fermo) e 150 per il TCRT5000. Se cambi sensore e ricarichi il firmware, le soglie salvate per l'altro sensore vengono ignorate.
 
 ### Web flasher (il più semplice)
 
@@ -128,7 +128,7 @@ Collegati a 115200 baud (`pio device monitor`, o un qualsiasi terminale seriale)
 | Parametro | Default | A cosa serve |
 | --- | --- | --- |
 | `marks` | 1 | segni ottici per giro dell'albero |
-| `minmark` | 80 (QRE1113), 150 (TCRT5000) | ampiezza minima di un segno, in conteggi ADC. Più bassa = più sensibile, ma più falsi segni |
+| `minmark` | 200 (QRE1113), 150 (TCRT5000) | ampiezza minima di un segno, in conteggi ADC. Più bassa = più sensibile, ma più falsi segni |
 | `minrpm` | 1000 | sotto questa velocità non parte un lancio |
 | `maxrpm` | 40000 | periodi più brevi di questo limite sono scartati come disturbo |
 | `endpct` | 30 | il lancio finisce quando la velocità scende a questa percentuale del picco |

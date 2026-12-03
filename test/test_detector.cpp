@@ -276,7 +276,7 @@ static sim::Optics qreOptics(double depth) {
 }
 
 static void qreLaunches() {
-  CHECK(DEFAULT_MIN_MARK == 80, "profilo QRE: soglia %d", DEFAULT_MIN_MARK);
+  CHECK(DEFAULT_MIN_MARK == 200, "profilo QRE: soglia %d", DEFAULT_MIN_MARK);
   for (double rpm : {3000.0, 15000.0}) {
     // ampiezza tipica nella base LaunchLab: circa 1000 conteggi (LaunchLab: 900-1100)
     sim::Signal s(qreOptics(1000), sim::pullProfile(0.5, rpm), uint32_t(rpm) + 3);
@@ -287,9 +287,9 @@ static void qreLaunches() {
   // contrasto forte: il bianco arriva vicino al fondo scala
   sim::Signal s(qreOptics(3500), sim::pullProfile(0.5, 15000), 41);
   expectOne("QRE ampiezza 3500, 15000 RPM", run(s, 3, qreConfig()));
-  // segno debole, appena sopra la soglia di 80
-  sim::Signal w(qreOptics(200), sim::pullProfile(0.5, 3000), 43);
-  expectOne("QRE ampiezza 200, 3000 RPM", run(w, 3, qreConfig()), 0.8, 2.0);
+  // segno debole, poco sopra la soglia di 200
+  sim::Signal w(qreOptics(350), sim::pullProfile(0.5, 3000), 43);
+  expectOne("QRE ampiezza 350, 3000 RPM", run(w, 3, qreConfig()), 0.8, 2.0);
 }
 
 static void qreIdleNoLaunch() {
@@ -304,6 +304,18 @@ static void qreIdleNoLaunch() {
   auto r = run(s, 30, qreConfig());
   report("QRE fermo 30 s con disturbi", r);
   CHECK(r.results.empty(), "nessun lancio atteso, trovati %zu", r.results.size());
+
+  // disturbo della radio Bluetooth misurato sul launcher (03/12/2026): a disco
+  // fermo, cali di circa 90 conteggi ogni 240 ms e di circa 40 ogni 60 ms
+  sim::Signal b(o, [](double) { return 0.0; }, 47);
+  b.distort = [](double t, double v) {
+    if (std::fmod(t, 0.24) < 0.003) return v - 90;
+    if (std::fmod(t, 0.06) < 0.002) return v - 40;
+    return v;
+  };
+  auto rb = run(b, 30, qreConfig());
+  report("QRE fermo 30 s, disturbo radio", rb);
+  CHECK(rb.results.empty(), "nessun lancio atteso, trovati %zu", rb.results.size());
 }
 
 int main() {

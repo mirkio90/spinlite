@@ -179,9 +179,12 @@ void captureFeed(int32_t v, uint8_t ev) {
   const bool edge = (ev & RpmDetector::EV_EDGE) != 0;
 
   if (st == CAP_ARMED) {
-    const bool start = (edge && s_sinceEdge >= CaptureInfo::QUIET) ||
+    // Solo un segno grande (almeno 2 x minMark) fa partire la cattura e conta
+    // per la quiete: i cali del Bluetooth a disco fermo (40-90 conteggi) no.
+    const bool big = edge && s_detector.lastEdge().amplitude >= 2u * s_detector.config().minMark;
+    const bool start = (big && s_sinceEdge >= CaptureInfo::QUIET) ||
                        ((ev & RpmDetector::EV_PHASE) && s_detector.phase() == Phase::Measuring);
-    if (edge)
+    if (big)
       s_sinceEdge = 0;
     else if (s_sinceEdge < CaptureInfo::QUIET)
       ++s_sinceEdge;

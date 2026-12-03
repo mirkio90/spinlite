@@ -88,8 +88,11 @@
 // montata, i segni veri misurano 900-1100 conteggi, i disturbi dopo un lancio
 // 100-270 e i fantasmi a riposo 10-21: 80 e' solo un pavimento sopra il
 // rumore. L'unita' e' la stessa (conteggi di una singola lettura ADC a 12 bit).
-// Valore da tarare sul campo con `raw`, vedi la guida.
-#define DEFAULT_MIN_MARK 80         // ampiezza minima di un segno, conteggi ADC
+// Da noi (prima prova sul launcher, 03/12/2026, senza condensatore sul QRE) la
+// radio Bluetooth fa cali periodici di 40-90 conteggi a disco fermo: con 80 li
+// contava come segni. 200 sta sopra quel disturbo e molto sotto i segni veri.
+// Valore da tarare sul campo con `raw` o con la pagina di diagnosi.
+#define DEFAULT_MIN_MARK 200        // ampiezza minima di un segno, conteggi ADC
 #else
 #define DEFAULT_MIN_MARK 150        // ampiezza minima di un segno, conteggi ADC
 #endif

@@ -30,7 +30,7 @@ Dai progetti GPL viene solo il comportamento, nessuna riga di codice.
 4. Arriva il risultato: viene accettato e l'armamento si consuma.
 5. Se tiri senza aver inserito la trottola, in console compare `SCARTATO,<rpm>,trottola non inserita` e il lancio non va nello storico.
 
-Se togli la trottola a mano senza lanciare, il dispositivo si disarma.
+Se il contatto si apre **fuori** dalla misura (il pistoncino che si stacca dal tasto dopo l'inserimento, come nella prima prova sul launcher, oppure la trottola tolta a mano), il dispositivo resta armato ancora **15 secondi**. Un lancio entro quel tempo vale; dopo, serve un nuovo inserimento. Il prezzo: uno strappo a vuoto entro 15 s dall'aver tolto la trottola verrebbe contato.
 
 Il LED fa il lampeggio breve di "pronto" solo da armato, e l'OLED mostra `ATTESA` finché la trottola non è inserita.
 

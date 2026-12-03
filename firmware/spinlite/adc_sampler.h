@@ -67,8 +67,9 @@ bool popEdge(EdgeInfo &out);
 
 // ---------------------------------------------------------------------------
 // Cattura per la diagnosi via Bluetooth (debug_ble).
-// Con la cattura attiva il task tiene in RAM gli ultimi campioni. Al primo fronte
-// dopo almeno CaptureInfo::QUIET campioni senza fronti (o all'ingresso in MISURA)
+// Con la cattura attiva il task tiene in RAM gli ultimi campioni. Al primo segno
+// grande (ampiezza >= 2 x minMark) dopo almeno CaptureInfo::QUIET campioni senza
+// segni grandi (o all'ingresso in MISURA)
 // congela 0,3 s prima e 1,7 s dopo, con i fronti e i cambi di fase. Il task
 // scrive solo in RAM: chi legge spedisce dopo, fuori da MISURA, poi rilascia.
 // ---------------------------------------------------------------------------
@@ -87,7 +88,7 @@ struct CapturePhase {
 struct CaptureInfo {
   static constexpr unsigned SAMPLES = 20000; // 2 s a 10 kHz
   static constexpr unsigned PRE = 3000;      // 0,3 s prima del fronte che fa partire la cattura
-  static constexpr unsigned QUIET = 3000;    // 0,3 s senza fronti prima di un nuovo inizio
+  static constexpr unsigned QUIET = 3000;    // 0,3 s senza segni grandi prima di un nuovo inizio
   static constexpr unsigned EDGES = 1024;
   static constexpr unsigned PHASES = 8;
   uint8_t id = 0;

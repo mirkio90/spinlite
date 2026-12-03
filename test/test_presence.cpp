@@ -56,12 +56,39 @@ static void resultBeforeRelease() {
   CHECK(g.armed());
 }
 
-static void removedByHandDisarms() {
+static void removedByHandDisarmsAfterHold() {
   PresenceGate g = emptyGate();
   uint32_t t = settle(g, true, 100);
-  settle(g, false, t, false);
+  t = settle(g, false, t, false);
+  CHECK(g.armed()); // il pistoncino si puo' staccare: resta armato
+  g.update(false, t + PresenceGate::HOLD_MS - 100, false);
+  CHECK(g.armed());
+  g.update(false, t + PresenceGate::HOLD_MS, false);
   CHECK(!g.armed());
   CHECK(!g.consumeLaunch());
+}
+
+static void releasedThenLaunchWithinHold() {
+  PresenceGate g = emptyGate();
+  uint32_t t = settle(g, true, 100);
+  t = settle(g, false, t, false); // si stacca dopo l'inserimento
+  g.update(false, t + 5000, true); // lancio 5 s dopo: in misura
+  g.update(false, t + PresenceGate::HOLD_MS + 500, true); // la misura passa i 15 s: non scade
+  CHECK(g.armed());
+  CHECK(g.consumeLaunch());
+  CHECK(!g.armed());
+  g.update(false, t + PresenceGate::HOLD_MS + 600, false);
+  CHECK(!g.consumeLaunch()); // strappo a vuoto subito dopo
+}
+
+static void reinsertRestartsHold() {
+  PresenceGate g = emptyGate();
+  uint32_t t = settle(g, true, 100);
+  t = settle(g, false, t, false);
+  t = settle(g, true, t + 10000, false); // nuovo inserimento a 10 s
+  t = settle(g, false, t, false);
+  g.update(false, t + PresenceGate::HOLD_MS - 100, false);
+  CHECK(g.armed()); // il tempo riparte dal nuovo rilascio
 }
 
 static void bounceIsIgnored() {
@@ -107,7 +134,9 @@ int main(int argc, char **) {
   dryPullIsRejected();
   normalLaunch();
   resultBeforeRelease();
-  removedByHandDisarms();
+  removedByHandDisarmsAfterHold();
+  releasedThenLaunchWithinHold();
+  reinsertRestartsHold();
   bounceIsIgnored();
   insertedAtBoot();
   autotestArms();
